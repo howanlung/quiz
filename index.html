@@ -1,0 +1,2570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Quiz Space</title>
+<meta name="description" content="Quiz Space — math and reading quizzes for Caleb (Grade 5) and Claire (Grade 2)." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9f2fb; --bg2:#fdf3e3; --card:#ffffff; --card-soft:#f4f8fd;
+    --ink:#1c2b3a; --muted:#5a6d80; --line:#d8e4f0;
+    --caleb:#1463b8; --caleb-dark:#0d4a8a; --caleb-soft:#e1eefb;
+    --claire:#d64f7e; --claire-dark:#b23a64; --claire-soft:#fde7ef;
+    --accent:#f2a93b; --good:#1e9e62; --good-soft:#e2f5ea;
+    --bad:#d64545; --bad-soft:#fdecec;
+    --shadow:0 10px 30px rgba(28,60,95,.12);
+    --radius:22px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1622; --bg2:#16202f; --card:#1a2738; --card-soft:#212f44;
+      --ink:#eef4fb; --muted:#a9bccd; --line:#33465e;
+      --caleb:#5aa2e6; --caleb-dark:#8dbdea; --caleb-soft:#1d3550;
+      --claire:#f08bb0; --claire-dark:#f6aec7; --claire-soft:#3d2432;
+      --good:#4cc98a; --good-soft:#1d3a2b;
+      --bad:#f08383; --bad-soft:#40262a;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Nunito",-apple-system,"Segoe UI",sans-serif;
+    background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 130%);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  h1,h2,h3,.display{font-family:"Baloo 2","Nunito",sans-serif;line-height:1.15;margin:0}
+  button{font-family:inherit;cursor:pointer}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 48px}
+  [hidden]{display:none !important}
+
+  /* ---------- Home ---------- */
+  .hero{text-align:center;padding:18px 0 8px}
+  .hero h1{font-size:clamp(2rem,6vw,3.2rem);font-weight:800}
+  .hero p{font-size:clamp(1.05rem,2.6vw,1.3rem);color:var(--muted);font-weight:700;margin:12px auto 0;max-width:640px}
+  .how{
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:24px 0 30px;
+  }
+  .how span{
+    background:var(--card);border:2px solid var(--line);border-radius:999px;
+    padding:9px 18px;font-weight:800;font-size:1rem;
+  }
+  .how b{color:var(--caleb)}
+  .profiles{display:grid;grid-template-columns:1fr;gap:22px}
+  @media(min-width:760px){.profiles{grid-template-columns:1fr 1fr}}
+  .profile{
+    background:var(--card);border-radius:28px;box-shadow:var(--shadow);
+    padding:30px 28px;border-top:10px solid var(--caleb);
+    display:flex;flex-direction:column;gap:16px;
+  }
+  .profile.claire{border-top-color:var(--claire)}
+  .profile-head{display:flex;align-items:center;gap:18px}
+  .avatar{
+    width:78px;height:78px;border-radius:50%;flex:none;
+    display:grid;place-items:center;color:#fff;
+    font-family:"Baloo 2",sans-serif;font-size:1.85rem;font-weight:800;
+    background:var(--caleb);
+  }
+  .claire .avatar{background:var(--claire)}
+  .profile h2{font-size:2.1rem;font-weight:800}
+  .grade{font-weight:900;color:var(--muted);font-size:1.05rem}
+  .level{
+    display:inline-block;margin-top:4px;padding:3px 12px;border-radius:999px;
+    font-size:.85rem;font-weight:900;letter-spacing:.04em;text-transform:uppercase;
+    background:var(--caleb-soft);color:var(--caleb-dark);
+  }
+  .claire .level{background:var(--claire-soft);color:var(--claire-dark)}
+  .quiz-pick{margin-top:auto}
+  .quiz-pick p{margin:0 0 10px;font-weight:900;color:var(--muted)}
+  .pills{display:flex;gap:10px;flex-wrap:wrap}
+  .pill{
+    min-width:56px;min-height:52px;padding:8px 16px;border-radius:16px;
+    border:2.5px solid var(--line);background:var(--card);color:var(--ink);
+    font-size:1.1rem;font-weight:900;
+  }
+  .pill[aria-pressed="true"]{background:var(--caleb);border-color:var(--caleb);color:#fff}
+  .claire .pill[aria-pressed="true"]{background:var(--claire);border-color:var(--claire)}
+  .focus-line{min-height:1.5em;margin:12px 0 0;font-weight:800;color:var(--muted)}
+  .start-btn{
+    width:100%;min-height:68px;border:none;border-radius:18px;
+    background:var(--caleb);color:#fff;font-size:1.45rem;font-weight:900;
+    font-family:"Baloo 2",sans-serif;letter-spacing:.01em;
+    box-shadow:0 6px 0 var(--caleb-dark);
+  }
+  .claire .start-btn{background:var(--claire);box-shadow:0 6px 0 var(--claire-dark)}
+  .start-btn:active{transform:translateY(4px);box-shadow:none}
+
+  /* ---------- Quiz ---------- */
+  .quiz-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .who{font-family:"Baloo 2",sans-serif;font-size:1.5rem;font-weight:800}
+  .who small{display:block;font-family:"Nunito",sans-serif;font-size:.92rem;color:var(--muted);font-weight:800}
+  .quit-btn{
+    margin-left:auto;min-height:48px;padding:10px 20px;border-radius:14px;
+    border:2.5px solid var(--line);background:var(--card);color:var(--ink);
+    font-size:1.05rem;font-weight:900;
+  }
+  .progress{height:16px;border-radius:999px;background:var(--card);border:2px solid var(--line);overflow:hidden}
+  .progress-fill{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .35s ease}
+  .progress-label{font-weight:900;color:var(--muted);margin:10px 2px 16px;font-size:1.02rem}
+  .dots{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .dot{
+    width:44px;height:44px;border-radius:50%;border:2.5px solid var(--line);
+    background:var(--card);color:var(--muted);font-size:1rem;font-weight:900;padding:0;
+  }
+  .dot.answered{background:var(--caleb-soft);border-color:var(--caleb);color:var(--caleb-dark)}
+  .dot.current{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent);color:var(--ink)}
+  .quiz-grid{display:grid;grid-template-columns:1fr;gap:20px;align-items:start}
+  @media(min-width:920px){
+    .quiz-grid.has-passage{grid-template-columns:1fr 1.1fr}
+    .quiz-grid.has-passage .passage{position:sticky;top:16px}
+  }
+  .passage{
+    background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:26px 28px;border-left:8px solid var(--accent);
+  }
+  .passage .tag{font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:.85rem}
+  .passage h3{font-size:1.6rem;margin:6px 0 14px}
+  .passage p{font-size:1.13rem;line-height:1.65;margin:0 0 14px;font-weight:600}
+  .passage p:last-child{margin-bottom:0}
+  .jump-btn{
+    margin-top:20px;width:100%;min-height:56px;border-radius:14px;
+    border:3px solid var(--accent);background:var(--card-soft);color:var(--ink);
+    font-size:1.1rem;font-weight:900;
+  }
+  @media(min-width:920px){.jump-btn{display:none}}
+  .qcard{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}
+  .section-tag{
+    display:inline-block;padding:5px 14px;border-radius:999px;font-weight:900;
+    font-size:.92rem;background:var(--caleb-soft);color:var(--caleb-dark);margin-bottom:14px;
+  }
+  .section-tag.reading{background:var(--claire-soft);color:var(--claire-dark)}
+  .qtext{font-size:clamp(1.25rem,3vw,1.55rem);font-weight:800;line-height:1.45}
+  .qtext .visual{display:block;margin:18px auto 4px;max-width:340px}
+  .qtext svg{width:100%;height:auto;display:block}
+  .chart{margin:18px 0 4px;display:grid;gap:10px}
+  .chart-row{display:grid;grid-template-columns:74px 1fr 34px;align-items:center;gap:10px;font-size:1.05rem}
+  .chart-bar{height:26px;border-radius:8px;background:var(--caleb);min-width:8px}
+  .options{display:grid;grid-template-columns:1fr;gap:14px;margin-top:24px}
+  @media(min-width:900px){.options{grid-template-columns:1fr 1fr}}
+  .option{
+    display:flex;align-items:center;gap:16px;text-align:left;
+    min-height:72px;padding:16px 20px;border-radius:18px;
+    border:3px solid var(--line);background:var(--card-soft);color:var(--ink);
+    font-size:1.2rem;font-weight:800;line-height:1.35;
+  }
+  .option .letter{
+    flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+    background:var(--card);border:2.5px solid var(--line);font-weight:900;font-size:1.15rem;
+  }
+  .option.selected{border-color:var(--caleb);background:var(--caleb-soft)}
+  .option.selected .letter{background:var(--caleb);border-color:var(--caleb);color:#fff}
+  .quiz-nav{
+    position:sticky;bottom:0;margin-top:24px;padding:14px 0 calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:flex;gap:14px;background:linear-gradient(transparent,var(--bg) 30%);
+  }
+  .nav-btn{
+    flex:1;min-height:64px;border-radius:18px;font-size:1.3rem;font-weight:900;
+    font-family:"Baloo 2",sans-serif;border:3px solid var(--line);
+    background:var(--card);color:var(--ink);
+  }
+  .nav-btn.primary{background:var(--caleb);border-color:var(--caleb);color:#fff;box-shadow:0 5px 0 var(--caleb-dark)}
+  .nav-btn.primary:active{transform:translateY(3px);box-shadow:none}
+  .nav-btn:disabled{opacity:.45;cursor:default}
+
+  /* ---------- Modal ---------- */
+  .modal-back{
+    position:fixed;inset:0;background:rgba(15,28,42,.55);z-index:20;
+    display:grid;place-items:center;padding:20px;
+  }
+  .modal{background:var(--card);border-radius:24px;padding:30px;max-width:440px;width:100%;text-align:center;box-shadow:var(--shadow);max-height:calc(100dvh - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .modal h3{font-size:1.7rem;margin-bottom:10px}
+  .modal p{font-size:1.12rem;font-weight:700;color:var(--muted);line-height:1.5}
+  .modal-btns{display:grid;gap:12px;margin-top:22px}
+
+  /* ---------- Results ---------- */
+  .score-card{
+    background:var(--card);border-radius:28px;box-shadow:var(--shadow);
+    padding:36px 28px;text-align:center;
+  }
+  .stars{font-size:2.6rem;letter-spacing:.15em;color:var(--accent);line-height:1}
+  .stars .off{color:var(--line)}
+  .score-big{font-family:"Baloo 2",sans-serif;font-size:clamp(3.4rem,10vw,5rem);font-weight:800;line-height:1.05}
+  .score-msg{font-size:1.3rem;font-weight:800;color:var(--muted);margin-top:6px}
+  .breakdown{display:grid;grid-template-columns:1fr;gap:16px;margin:26px auto 0;max-width:640px;text-align:left}
+  @media(min-width:640px){.breakdown{grid-template-columns:1fr 1fr}}
+  .bd{background:var(--card-soft);border:2px solid var(--line);border-radius:18px;padding:18px 20px}
+  .bd h4{margin:0 0 8px;font-size:1.1rem}
+  .bd .bar{height:14px;border-radius:999px;background:var(--card);border:2px solid var(--line);overflow:hidden}
+  .bd .bar i{display:block;height:100%;background:var(--caleb)}
+  .bd.reading .bar i{background:var(--claire)}
+  .bd p{margin:8px 0 0;font-weight:900;color:var(--muted)}
+  .result-btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:28px 0 8px}
+  .result-btns .nav-btn{flex:1 1 200px;max-width:300px}
+  .review-title{font-size:1.9rem;margin:36px 0 18px}
+  .review-item{
+    background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:24px 26px;margin-bottom:18px;border-left:8px solid var(--good);
+  }
+  .review-item.wrong{border-left-color:var(--bad)}
+  .review-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .badge{padding:4px 14px;border-radius:999px;font-weight:900;font-size:.95rem;background:var(--good-soft);color:var(--good)}
+  .wrong .badge{background:var(--bad-soft);color:var(--bad)}
+  .review-head .topic{font-weight:900;color:var(--muted)}
+  .review-q{font-size:1.18rem;font-weight:800;line-height:1.45}
+  .review-q .visual{display:block;margin:14px auto;max-width:300px}
+  .review-q svg{width:100%;height:auto;display:block}
+  .review-a{font-size:1.08rem;font-weight:700;line-height:1.55;margin-top:12px}
+  .review-a .yours{color:var(--bad);font-weight:900}
+  .review-a .correct{color:var(--good);font-weight:900}
+  .why{
+    margin-top:14px;background:var(--card-soft);border:2px solid var(--line);
+    border-radius:14px;padding:14px 18px;font-size:1.05rem;font-weight:700;line-height:1.55;
+  }
+  .why b{color:var(--caleb-dark)}
+  .pill.locked{opacity:.45;background:var(--card-soft)}
+  .pill.done{border-color:var(--good)}
+  .pill:disabled{cursor:not-allowed}
+  .set-label{flex:0 0 100%;font-weight:900;color:var(--muted);font-size:.92rem;margin-top:6px}
+  .profile-stats{font-weight:800;color:var(--muted);line-height:1.5}
+  .profile-stats b{color:var(--ink)}
+  .mini-bar{height:12px;border-radius:999px;background:var(--card-soft);border:2px solid var(--line);overflow:hidden;margin-top:8px}
+  .mini-bar i{display:block;height:100%;background:var(--accent)}
+  .profile-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.profile-btns{grid-template-columns:1fr}}
+  .secondary-btn{min-height:56px;border-radius:16px;border:3px solid var(--line);background:var(--card-soft);color:var(--ink);font-size:1.05rem;font-weight:900;padding:10px 14px}
+  .secondary-btn:disabled{opacity:.45;cursor:not-allowed}
+  .unlock-banner{background:var(--good-soft);border:2.5px solid var(--good);border-radius:18px;padding:16px 20px;font-weight:900;font-size:1.12rem;margin-top:22px;line-height:1.5}
+  .result-note{font-weight:800;color:var(--muted);margin-top:16px;line-height:1.55}
+  .history-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  .history-head h1{font-size:clamp(1.9rem,5vw,2.6rem)}
+  .history-sub{color:var(--muted);font-weight:800;line-height:1.55;margin:6px 0 18px}
+  .filter-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .attempt{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 24px;margin-bottom:16px}
+  .attempt summary{cursor:pointer;font-weight:900;font-size:1.12rem;line-height:1.5}
+  .attempt .meta{color:var(--muted);font-weight:800}
+  .attempt-item{border-top:2px solid var(--line);padding:14px 0 4px;margin-top:14px}
+  .empty-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:34px 26px;text-align:center;font-weight:800;color:var(--muted);line-height:1.6;font-size:1.1rem}
+  .danger-btn{border-color:var(--bad);color:var(--bad)}
+  .send-modal{max-width:640px;text-align:left}
+  .send-modal h3{text-align:center}
+  .send-modal textarea{width:100%;min-height:260px;border:2.5px solid var(--line);border-radius:16px;background:var(--card-soft);color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem;line-height:1.55;padding:16px;resize:vertical}
+  .send-btns{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+  @media(min-width:640px){.send-btns{grid-template-columns:1fr 1fr 1fr}}
+  .send-status{min-height:1.5em;text-align:center;font-weight:900;color:var(--good);margin:12px 0 0}
+  a.nav-btn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+  .email-btn{width:100%;margin:16px 0 6px;font-size:1.4rem}
+  .email-btn.secondary-email{margin:10px 0 6px;font-size:1.12rem;min-height:56px}
+  .email-note{text-align:center;font-weight:800;color:var(--muted);line-height:1.55;margin:8px 0 14px}
+  .email-note b{color:var(--ink);overflow-wrap:anywhere}
+  .attempt-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  @media (prefers-reduced-motion: reduce){
+    .progress-fill{transition:none}
+    .start-btn:active,.nav-btn.primary:active{transform:none}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- ================= HOME ================= -->
+  <section id="homeView">
+    <div class="hero">
+      <h1>Quiz Space</h1>
+      <p>Pick your name to start.</p>
+    </div>
+    <div class="how">
+      <span><b>5</b> Math + <b>5</b> Reading</span>
+      <span>Answers shown after you finish</span>
+      <span>Finish <b>4</b> quizzes to unlock <b>4</b> more</span>
+    </div>
+
+    <div class="profiles">
+      <article class="profile caleb">
+        <div class="profile-head">
+          <div class="avatar" aria-hidden="true">Ca</div>
+          <div>
+            <h2>Caleb</h2>
+            <div class="grade">Grade 5</div>
+            <span class="level">Hard</span>
+          </div>
+        </div>
+        <div class="quiz-pick">
+          <p>Choose a quiz:</p>
+          <div class="pills" id="calebPills" role="group" aria-label="Caleb quiz number"></div>
+          <p class="focus-line" id="calebFocus"></p>
+        </div>
+        <div class="profile-stats" id="calebStats"></div>
+        <button class="start-btn" id="calebStart" type="button">Start Caleb’s Quiz →</button>
+        <div class="profile-btns">
+          <button class="secondary-btn" id="calebReview" type="button">Review Wrong Questions</button>
+          <button class="secondary-btn" id="calebHistory" type="button">History / Past Answers</button>
+        </div>
+      </article>
+
+      <article class="profile claire">
+        <div class="profile-head">
+          <div class="avatar" aria-hidden="true">Cl</div>
+          <div>
+            <h2>Claire</h2>
+            <div class="grade">Grade 2</div>
+            <span class="level">Challenge</span>
+          </div>
+        </div>
+        <div class="quiz-pick">
+          <p>Choose a quiz:</p>
+          <div class="pills" id="clairePills" role="group" aria-label="Claire quiz number"></div>
+          <p class="focus-line" id="claireFocus"></p>
+        </div>
+        <div class="profile-stats" id="claireStats"></div>
+        <button class="start-btn" id="claireStart" type="button">Start Claire’s Quiz →</button>
+        <div class="profile-btns">
+          <button class="secondary-btn" id="claireReview" type="button">Review Wrong Questions</button>
+          <button class="secondary-btn" id="claireHistory" type="button">History / Past Answers</button>
+        </div>
+      </article>
+    </div>
+
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section id="quizView" hidden>
+    <div class="quiz-top">
+      <div class="who"><span id="whoName"></span><small id="whoSub"></small></div>
+      <button class="quit-btn" id="quitBtn" type="button">✕ Quit</button>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="10" id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <p class="progress-label" id="progressLabel"></p>
+    <div class="dots" id="dots" role="group" aria-label="Jump to a question"></div>
+
+    <div class="quiz-grid" id="quizGrid">
+      <article class="passage" id="passageCard" hidden>
+        <div class="tag">Reading Passage</div>
+        <h3 id="passageTitle"></h3>
+        <div id="passageBody"></div>
+        <button class="jump-btn" id="jumpBtn" type="button">Go to the question ↓</button>
+      </article>
+      <article class="qcard" id="qCard">
+        <span class="section-tag" id="sectionTag"></span>
+        <div class="qtext" id="qText"></div>
+        <div class="options" id="options"></div>
+      </article>
+    </div>
+
+    <div class="quiz-nav">
+      <button class="nav-btn" id="prevBtn" type="button">← Back</button>
+      <button class="nav-btn primary" id="nextBtn" type="button">Next →</button>
+    </div>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <section id="resultView" hidden>
+    <div class="score-card">
+      <div class="stars" id="stars" aria-hidden="true"></div>
+      <div class="score-big" id="scoreBig"></div>
+      <p class="score-msg" id="scoreMsg"></p>
+      <div class="breakdown">
+        <div class="bd">
+          <h4>Math</h4>
+          <div class="bar"><i id="mathBar"></i></div>
+          <p id="mathScore"></p>
+        </div>
+        <div class="bd reading">
+          <h4>Reading</h4>
+          <div class="bar"><i id="readingBar"></i></div>
+          <p id="readingScore"></p>
+        </div>
+      </div>
+      <div class="unlock-banner" id="unlockBanner" hidden></div>
+      <p class="result-note" id="resultNote"></p>
+      <div class="result-btns">
+        <button class="nav-btn primary" id="nextQuizBtn" type="button">Next Quiz →</button>
+        <button class="nav-btn" id="sendResultsBtn" type="button">✉ Send Results</button>
+        <button class="nav-btn" id="retryBtn" type="button">↻ Try Again</button>
+        <button class="nav-btn" id="homeBtn" type="button">⌂ Home</button>
+      </div>
+    </div>
+
+    <h2 class="review-title">Check your answers</h2>
+    <div id="reviewList"></div>
+    <div class="result-btns">
+      <button class="nav-btn primary" id="nextQuizBtn2" type="button">Next Quiz →</button>
+      <button class="nav-btn" id="homeBtn2" type="button">⌂ Home</button>
+    </div>
+  </section>
+
+  <!-- ================= HISTORY ================= -->
+  <section id="historyView" hidden>
+    <div class="history-head">
+      <h1>History / Past Answers</h1>
+      <button class="quit-btn" id="historyHomeBtn" type="button">⌂ Home</button>
+    </div>
+    <p class="history-sub" id="historySummary"></p>
+    <div class="filter-row" role="group" aria-label="Show history for">
+      <button class="pill" type="button" data-history-filter="all">Everyone</button>
+      <button class="pill" type="button" data-history-filter="caleb">Caleb</button>
+      <button class="pill" type="button" data-history-filter="claire">Claire</button>
+    </div>
+    <div id="historyList"></div>
+    <div class="result-btns">
+      <button class="nav-btn" id="historyHomeBtn2" type="button">⌂ Home</button>
+      <button class="nav-btn danger-btn" id="clearHistoryBtn" type="button">Clear History on This Device</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- Send Results modal -->
+<div class="modal-back" id="sendBack" hidden>
+  <div class="modal send-modal" role="dialog" aria-modal="true" aria-labelledby="sendTitle">
+    <h3 id="sendTitle">Send Results</h3>
+    <p>Tap the button, sign in to Gmail, then press <b>Send</b>. Nothing is sent until you press Send.</p>
+    <a class="nav-btn primary email-btn" id="gmailResultsBtn" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=howanlung@muse.ai" target="_blank" rel="noopener noreferrer">✉ Email via Gmail (Web)</a>
+    <p class="email-note">To: <b>howanlung@muse.ai</b> · No email app needed.</p>
+    <a class="nav-btn email-btn secondary-email" id="emailResultsBtn" href="mailto:howanlung@muse.ai">Email via Email App</a>
+    <textarea id="sendText" readonly aria-label="Results report text"></textarea>
+    <div class="send-btns">
+      <button class="nav-btn" id="copyResultsBtn" type="button">Copy Results</button>
+      <button class="nav-btn" id="shareResultsBtn" type="button">Share…</button>
+      <button class="nav-btn" id="downloadResultsBtn" type="button">Download .txt</button>
+    </div>
+    <p class="send-status" id="sendStatus" role="status"></p>
+    <div class="modal-btns">
+      <button class="nav-btn" id="sendCloseBtn" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm-submit modal -->
+<div class="modal-back" id="modalBack" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Not finished yet!</h3>
+    <p id="modalText"></p>
+    <div class="modal-btns">
+      <button class="nav-btn primary" id="modalKeep" type="button">Answer the Missing Questions</button>
+      <button class="nav-btn" id="modalCancel" type="button" hidden>Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   Quiz bank — original questions aligned to Oak Grove School
+   District progress, Savvas enVision Mathematics topics and
+   myView Literacy skills. Each quiz: 5 Math + 5 Reading.
+   answer = index of correct option (options are shuffled
+   on screen each attempt).
+   ============================================================ */
+var GRID_SVG = '<span class="visual"><svg viewBox="0 0 300 300" role="img" aria-label="Coordinate grid with point P">' +
+  '<rect x="40" y="10" width="240" height="240" fill="none" stroke="currentColor" stroke-width="2" opacity="0.35"/>' +
+  [1,2,3,4,5].map(function(i){
+    return '<line x1="' + (40+i*40) + '" y1="10" x2="' + (40+i*40) + '" y2="250" stroke="currentColor" stroke-width="1" opacity="0.25"/>' +
+           '<line x1="40" y1="' + (10+i*40) + '" x2="280" y2="' + (10+i*40) + '" stroke="currentColor" stroke-width="1" opacity="0.25"/>';
+  }).join("") +
+  [0,1,2,3,4,5,6].map(function(i){
+    return '<text x="' + (40+i*40) + '" y="272" font-size="17" font-weight="700" fill="currentColor" text-anchor="middle">' + i + '</text>' +
+           '<text x="22" y="' + (256-i*40) + '" font-size="17" font-weight="700" fill="currentColor" text-anchor="middle">' + i + '</text>';
+  }).join("") +
+  '<circle cx="200" cy="130" r="10" fill="#f2a93b" stroke="#1c2b3a" stroke-width="2.5"/>' +
+  '<text x="218" y="122" font-size="24" font-weight="900" fill="currentColor">P</text>' +
+  '<text x="160" y="296" font-size="16" font-weight="700" fill="currentColor" text-anchor="middle">x</text>' +
+  '<text x="22" y="20" font-size="16" font-weight="700" fill="currentColor" text-anchor="middle">y</text>' +
+  '</svg></span>';
+
+var CLOCK_SVG = '<span class="visual"><svg viewBox="0 0 200 200" role="img" aria-label="Clock showing a time">' +
+  '<circle cx="100" cy="100" r="88" fill="#ffffff" stroke="#1c2b3a" stroke-width="6"/>' +
+  '<text x="100" y="42" font-size="26" font-weight="900" fill="#1c2b3a" text-anchor="middle">12</text>' +
+  '<text x="164" y="110" font-size="26" font-weight="900" fill="#1c2b3a" text-anchor="middle">3</text>' +
+  '<text x="100" y="178" font-size="26" font-weight="900" fill="#1c2b3a" text-anchor="middle">6</text>' +
+  '<text x="36" y="110" font-size="26" font-weight="900" fill="#1c2b3a" text-anchor="middle">9</text>' +
+  '<line x1="100" y1="100" x2="143" y2="118" stroke="#1c2b3a" stroke-width="9" stroke-linecap="round"/>' +
+  '<line x1="100" y1="100" x2="44" y2="100" stroke="#d64f7e" stroke-width="6" stroke-linecap="round"/>' +
+  '<circle cx="100" cy="100" r="8" fill="#1c2b3a"/></svg></span>';
+
+var CHART_HTML = '<span class="chart">' +
+  '<span class="chart-row"><span>Soccer</span><span class="chart-bar" style="width:80%"></span><span>12</span></span>' +
+  '<span class="chart-row"><span>Reading</span><span class="chart-bar" style="width:60%"></span><span>9</span></span>' +
+  '<span class="chart-row"><span>Art</span><span class="chart-bar" style="width:100%"></span><span>15</span></span>' +
+  '<span class="chart-row"><span>Music</span><span class="chart-bar" style="width:40%"></span><span>6</span></span>' +
+  '</span>';
+
+var THIRDS_SVG = '<span class="visual"><svg viewBox="0 0 300 110" role="img" aria-label="Rectangle divided into three equal parts with two shaded">' +
+  '<rect x="10" y="10" width="93" height="90" fill="#5aa2e6" stroke="#1c2b3a" stroke-width="3"/>' +
+  '<rect x="103" y="10" width="94" height="90" fill="#5aa2e6" stroke="#1c2b3a" stroke-width="3"/>' +
+  '<rect x="197" y="10" width="93" height="90" fill="#ffffff" stroke="#1c2b3a" stroke-width="3"/>' +
+  '</svg></span>';
+
+var QUIZZES = {
+caleb: [
+{
+  title: "Quiz 1 · Glowing Bays",
+  focus: "Powers of 10, rounding, fractions, remainders, PEMDAS + “The Bay That Glows”",
+  passage: {
+    title: "The Bay That Glows",
+    paras: [
+      "On very dark nights, the water in a few warm bays around the world can sparkle with blue light. When a wave breaks or a paddle dips into the water, the surface flashes as if thousands of tiny stars had fallen into the sea. The light does not come from the moon or from lamps on the shore. It comes from living things too small to see one by one.",
+      "The glow is made by single-celled organisms called dinoflagellates that drift near the surface. When the water around them moves, a chemical reaction inside each cell produces a brief flash of light. Scientists call this kind of light bioluminescence. They think the flash may help the organisms survive: a sudden burst of light can startle a hungry predator, or it may attract a larger animal that eats the predator instead.",
+      "However, the glowing bays are fragile. Bright lights from nearby towns can hide the faint flashes, and pollution washed into the water can harm the organisms. Extra nutrients from farms and gardens can also upset the balance of the bay, letting other algae grow and crowd out the dinoflagellates.",
+      "To protect these special places, some towns now dim their lights near the shore and work to keep runoff out of the water. Visitors who paddle quietly on a moonless night are rewarded with a rare sight — a bay that lights up with every stroke, then fades back into darkness."
+    ]
+  },
+  math: [
+    { topic:"Powers of 10", q:"What is 0.062 × 1,000?",
+      options:["6.2","62","620","0.62"], answer:1,
+      why:"Multiplying by 1,000 (10³) moves the decimal point 3 places to the right: 0.062 → 0.62 → 6.2 → 62." },
+    { topic:"Rounding Decimals", q:"Round 38.465 to the nearest hundredth.",
+      options:["38.46","38.5","38.47","38.40"], answer:2,
+      why:"The hundredths digit is 6. The digit to its right is 5, so round up: 38.46 becomes 38.47." },
+    { topic:"Subtracting Fractions", q:"What is 3 1/4 − 1 5/6?",
+      options:["1 5/12","2 5/12","1 7/12","2 1/3"], answer:0,
+      why:"Use denominator 12: 3 3/12 − 1 10/12. Borrow 1 whole: 2 15/12 − 1 10/12 = 1 5/12." },
+    { topic:"Division & Remainders", q:"247 students are going on a field trip. Each van can carry 8 students. How many vans are needed so that every student can ride?",
+      options:["30 vans","32 vans","29 vans","31 vans"], answer:3,
+      why:"247 ÷ 8 = 30 remainder 7. The 7 leftover students still need a van, so round up to 31 vans." },
+    { topic:"Order of Operations", q:"Evaluate: 6 + 4 × (9 − 5)² ÷ 8",
+      options:["20","14","56","10"], answer:1,
+      why:"Parentheses first: (9 − 5)² = 16. Then 4 × 16 ÷ 8 = 8. Finally 6 + 8 = 14." }
+  ],
+  reading: [
+    { topic:"Central Idea", q:"What is the central idea of the passage?",
+      options:[
+        "Paddling at night is dangerous because the water is too dark to see.",
+        "Tiny organisms make some bays glow, and people must protect these fragile places.",
+        "Towns near the ocean should turn off all of their lights every night.",
+        "Dinoflagellates are the largest animals living in warm bays."], answer:1,
+      why:"The passage explains what makes the bays glow and why they need protection. The other choices are too narrow or untrue." },
+    { topic:"Text Structure", q:"How is the passage mostly organized?",
+      options:[
+        "It compares two different bays and explains which one glows more brightly.",
+        "It lists events in the order they happened during one night.",
+        "It describes a phenomenon, explains its cause, and then discusses how to protect it.",
+        "It states an opinion and gives reasons to agree with it."], answer:2,
+      why:"Paragraph 1 describes the glow, paragraph 2 explains the cause, and paragraphs 3–4 discuss threats and protection." },
+    { topic:"Inference", q:"Why is a moonless night the best time to see the glow?",
+      options:[
+        "The organisms only come out when the moon is gone.",
+        "With less moonlight, the faint flashes are easier to see.",
+        "The water is warmer on moonless nights.",
+        "Predators cannot hunt without moonlight."], answer:1,
+      why:"The passage says bright lights can hide the faint flashes, so darkness from no moon makes the glow stand out." },
+    { topic:"Context Clues", q:"In paragraph 3, what does the word “fragile” most nearly mean?",
+      options:["Easily harmed","Very deep","Brightly colored","Hard to find"], answer:0,
+      why:"The paragraph explains that lights, pollution, and extra nutrients can harm the bays — so they are easily harmed." },
+    { topic:"Part A / Part B Evidence", q:"Part A: What do scientists think the flash of light does for the dinoflagellates? Part B: Which detail best supports your answer?",
+      options:[
+        "Part A: It helps them find food. Part B: “a chemical reaction inside each cell produces a brief flash of light.”",
+        "Part A: It helps them survive by scaring or exposing predators. Part B: “a sudden burst of light can startle a hungry predator.”",
+        "Part A: It keeps the water warm. Part B: “the water in a few warm bays around the world can sparkle.”",
+        "Part A: It attracts visitors to the bay. Part B: “Visitors who paddle quietly on a moonless night are rewarded.”"], answer:1,
+      why:"Paragraph 2 says the flash may startle a predator or attract a bigger animal that eats the predator — both help the organisms survive." }
+  ]
+},
+{
+  title: "Quiz 2 · Cool Cities",
+  focus: "Place value, decimal multiplication, fraction scaling, coordinate grid + “Trees That Cool a City”",
+  passage: {
+    title: "Trees That Cool a City",
+    paras: [
+      "On a hot summer afternoon, two neighborhoods in the same city can feel like different climates. Blocks lined with tall, leafy trees are often several degrees cooler than blocks of bare pavement. City planners have begun to treat trees as more than decoration — they are tools for cooling whole neighborhoods.",
+      "Trees cool the air in two ways. First, their leafy canopy shades streets and sidewalks, so the pavement absorbs less heat from the sun. Second, leaves release water vapor into the air in a process called transpiration. As that water evaporates, it carries heat away, much like sweat cooling your skin.",
+      "Planting trees, however, is not as simple as digging holes. Roots need room to grow, and the wrong tree planted in a narrow strip can lift and crack the sidewalk. Young trees also need regular watering for their first few years, or they may not survive long enough to cast real shade.",
+      "Because of these challenges, many cities now map their hottest blocks and plant trees there first, especially near bus stops, schools, and playgrounds where people wait and gather outdoors. With the right trees in the right places, a city can grow cooler — one shady block at a time."
+    ]
+  },
+  math: [
+    { topic:"Place Value", q:"The value of the digit 6 in 6,400,000 is how many times the value of the digit 6 in 64,000?",
+      options:["10 times","100 times","1,000 times","2 times"], answer:1,
+      why:"In 6,400,000 the 6 is worth 6,000,000. In 64,000 it is worth 60,000. 6,000,000 ÷ 60,000 = 100." },
+    { topic:"Multiplying Decimals", q:"What is 3.6 × 0.45?",
+      options:["16.2","0.162","1.62","1.52"], answer:2,
+      why:"36 × 45 = 1,620. The factors have 1 + 2 = 3 decimal places total, so the product is 1.620, or 1.62." },
+    { topic:"Fraction Scaling", q:"Without calculating, which product is greater than 7/8?",
+      options:["7/8 × 5/6","7/8 × 1/2","7/8 × 9/8","7/8 × 8/8"], answer:2,
+      why:"Multiplying by a factor greater than 1 makes a number larger. Only 9/8 is greater than 1." },
+    { topic:"Coordinate Grid", q:"Look at the coordinate grid. Which ordered pair names point P?" + GRID_SVG,
+      options:["(3, 4)","(4, 3)","(4, 2)","(5, 3)"], answer:1,
+      why:"Read the x-coordinate first: P is 4 units right and 3 units up, so P is (4, 3)." },
+    { topic:"Adding Fractions", q:"What is 5/6 + 3/4?",
+      options:["8/10","1 7/12","1 1/12","19/24"], answer:1,
+      why:"Use denominator 12: 10/12 + 9/12 = 19/12, which is 1 7/12." }
+  ],
+  reading: [
+    { topic:"Central Idea", q:"What is the central idea of the passage?",
+      options:[
+        "Sidewalks crack when tree roots grow underneath them.",
+        "Cities can use trees to cool hot neighborhoods, but planting must be planned carefully.",
+        "Bus stops and playgrounds are the hottest places in a city.",
+        "Sweat cools your skin in the same way leaves cool the air."], answer:1,
+      why:"The passage explains how trees cool cities and why planners must choose places and trees carefully." },
+    { topic:"Text Structure", q:"What is the main purpose of paragraph 3?",
+      options:[
+        "To describe what a tree canopy looks like",
+        "To explain challenges that make planting trees difficult",
+        "To compare two neighborhoods in the same city",
+        "To tell a story about a young tree"], answer:1,
+      why:"Paragraph 3 begins “Planting trees, however, is not as simple as digging holes” and lists problems like roots and watering." },
+    { topic:"Inference", q:"Why do cities plant trees near bus stops and playgrounds first?",
+      options:[
+        "Those places have the widest sidewalks for roots.",
+        "Trees grow faster near schools and playgrounds.",
+        "People spend time outdoors there, so shade helps them most.",
+        "Bus stops are always in the hottest neighborhoods."], answer:2,
+      why:"The passage says these are places “where people wait and gather outdoors,” so shade there benefits people directly." },
+    { topic:"Context Clues", q:"In paragraph 2, the word “canopy” most nearly means —",
+      options:["the roots of a tree","the leafy top branches of trees","a cover made of cloth","the trunk of a tree"], answer:1,
+      why:"The canopy “shades streets and sidewalks,” which points to the leafy top of the trees." },
+    { topic:"Part A / Part B Evidence", q:"Part A: According to the passage, how does transpiration cool the air? Part B: Which detail best supports your answer?",
+      options:[
+        "Part A: Leaves block sunlight. Part B: “their leafy canopy shades streets and sidewalks.”",
+        "Part A: Water evaporating from leaves carries heat away. Part B: “As that water evaporates, it carries heat away, much like sweat cooling your skin.”",
+        "Part A: Roots absorb heat from pavement. Part B: “the wrong tree planted in a narrow strip can lift and crack the sidewalk.”",
+        "Part A: Young trees drink hot water. Part B: “Young trees also need regular watering for their first few years.”"], answer:1,
+      why:"Paragraph 2 defines transpiration as leaves releasing water vapor, and evaporation carries heat away." }
+  ]
+},
+{
+  title: "Quiz 3 · A New Island",
+  focus: "Decimal division, fraction subtraction, long division, PEMDAS + “The Island That Rose from the Sea”",
+  passage: {
+    title: "The Island That Rose from the Sea",
+    paras: [
+      "Far from any coast, the ocean floor sometimes cracks open and lava pours out beneath the waves. At first, the cold seawater cools the lava so quickly that it hardens into rock almost instantly. Eruption after eruption, the pile of new rock grows taller until one day it breaks the surface — and a brand-new island is born.",
+      "The young island is a harsh place. Its black slopes are bare, with no soil and no plants, and powerful waves constantly erode its edges, washing loose rock back into the sea. For a while, it is not even certain the island will survive.",
+      "Then, slowly, life arrives. Wind carries tiny seeds across the ocean, and some land in cracks in the rock. Birds resting on the island drop seeds they have eaten elsewhere, and floating seeds wash ashore on the tide. Where seeds sprout, roots begin to break the rock into soil, making room for more plants.",
+      "Scientists watch new islands closely because they show how life colonizes empty land. To keep the experiment pure, visitors are usually kept away, so that every plant and animal on the island arrived by natural means — by wind, water, or wings."
+    ]
+  },
+  math: [
+    { topic:"Dividing Decimals", q:"What is 7.2 ÷ 0.09?",
+      options:["0.8","8","80","800"], answer:2,
+      why:"Multiply both numbers by 100: 720 ÷ 9 = 80. Shifting both decimals keeps the quotient the same." },
+    { topic:"Subtracting Fractions", q:"What is 4 1/5 − 2 3/4?",
+      options:["1 9/20","2 9/20","1 11/20","2 1/20"], answer:0,
+      why:"Use denominator 20: 4 4/20 − 2 15/20. Borrow 1 whole: 3 24/20 − 2 15/20 = 1 9/20." },
+    { topic:"Multi-Digit Division", q:"What is 3,864 ÷ 24?",
+      options:["141","161","171","160"], answer:1,
+      why:"24 × 160 = 3,840, and 3,864 − 3,840 = 24, which is one more group of 24. So 160 + 1 = 161." },
+    { topic:"Fraction Scaling", q:"Without calculating, which statement about 8 × 7/9 is true?",
+      options:[
+        "It is greater than 8, because you are multiplying.",
+        "It is less than 8, because 7/9 is less than 1.",
+        "It is equal to 8, because 7/9 is close to 1.",
+        "It cannot be compared to 8 without calculating."], answer:1,
+      why:"Multiplying by a factor less than 1 shrinks the number, so 8 × 7/9 is less than 8." },
+    { topic:"Order of Operations", q:"Evaluate: 48 ÷ [2 × (5 + 1)] + 7",
+      options:["19","4","11","15"], answer:2,
+      why:"Innermost first: (5 + 1) = 6, then 2 × 6 = 12. Next 48 ÷ 12 = 4, and 4 + 7 = 11." }
+  ],
+  reading: [
+    { topic:"Central Idea", q:"What is the central idea of the passage?",
+      options:[
+        "Waves can destroy a new island before plants grow on it.",
+        "A volcanic island can rise from the sea and slowly be colonized by life.",
+        "Scientists should never visit new islands.",
+        "Birds are the only way seeds can reach an island."], answer:1,
+      why:"The passage follows an island from its birth under the sea to the arrival of plants and animals." },
+    { topic:"Text Structure", q:"How is the passage organized?",
+      options:[
+        "Cause and effect: it explains why islands sink.",
+        "Compare and contrast: it compares old and new islands.",
+        "Chronological order: it tells what happens step by step over time.",
+        "Problem and solution: it solves the problem of erosion."], answer:2,
+      why:"Words like “at first,” “then, slowly,” and the sequence eruption → bare island → seeds → plants show time order." },
+    { topic:"Inference", q:"Why are visitors usually kept away from new islands?",
+      options:[
+        "The lava is still too hot to walk on.",
+        "People might accidentally bring seeds or animals, changing how life arrives naturally.",
+        "The waves around new islands are too dangerous for boats.",
+        "Scientists want to keep the island secret."], answer:1,
+      why:"The passage says visitors are kept away so every plant and animal arrived “by natural means.”" },
+    { topic:"Context Clues", q:"In paragraph 2, the word “erode” most nearly means —",
+      options:["build up","wear away","heat up","cover with soil"], answer:1,
+      why:"Waves “wash loose rock back into the sea,” which wears the island’s edges away." },
+    { topic:"Part A / Part B Evidence", q:"Part A: How do the first plants reach a new island? Part B: Which detail best supports your answer?",
+      options:[
+        "Part A: Scientists plant them. Part B: “Scientists watch new islands closely.”",
+        "Part A: Seeds arrive by wind, birds, and water. Part B: “Wind carries tiny seeds across the ocean… and floating seeds wash ashore on the tide.”",
+        "Part A: Plants grow from the lava itself. Part B: “the pile of new rock grows taller.”",
+        "Part A: Roots break the rock into soil first. Part B: “roots begin to break the rock into soil.”"], answer:1,
+      why:"Paragraph 3 lists three natural ways seeds arrive: wind, birds, and floating on the tide." }
+  ]
+},
+{
+  title: "Quiz 4 · Strong Bridges",
+  focus: "Powers of 10, decimal money problems, fractions, remainders, coordinates + “How Bridges Hold Their Loads”",
+  passage: {
+    title: "How Bridges Hold Their Loads",
+    paras: [
+      "Every bridge has the same job: carry people and vehicles safely across a gap. But bridges do not all hold their loads the same way. Engineers choose a design based on the length of the crossing, the ground beneath it, and the forces the bridge must resist.",
+      "An arch bridge pushes its load outward and downward into the ground at both ends. The curved arch squeezes together under weight, a force called compression, and stone and concrete handle squeezing very well. Arch bridges are strong, but they need solid ground at each end to push against.",
+      "A suspension bridge works almost in the opposite way. Its deck hangs from thick steel cables that drape between tall towers. The cables are pulled tight by the weight, a force called tension, and steel handles pulling extremely well. Because the cables do so much of the work, suspension bridges can cross very wide rivers and bays.",
+      "Before building, engineers test small models of their designs, sometimes in wind tunnels that blast air across the model to imitate storms. A bridge that sways too much in the tunnel goes back to the drawing board. Testing first means the real bridge can stand firm for decades."
+    ]
+  },
+  math: [
+    { topic:"Powers of 10", q:"5,300,000 can be written as 5.3 × 10 to what power?",
+      options:["10⁴","10⁵","10⁶","10⁷"], answer:2,
+      why:"5.3 × 10⁶ = 5.3 × 1,000,000 = 5,300,000. The decimal point moves 6 places." },
+    { topic:"Decimal Operations", q:"Maya buys 2 notebooks for $3.75 each and a pen for $1.40. She pays with a $10 bill. How much change should she get?",
+      options:["$1.10","$2.50","$0.90","$1.60"], answer:0,
+      why:"2 × $3.75 = $7.50. Add the pen: $7.50 + $1.40 = $8.90. Change: $10.00 − $8.90 = $1.10." },
+    { topic:"Subtracting Fractions", q:"A ribbon is 2 3/8 meters long. Ben cuts off 7/8 meter. How much ribbon is left?",
+      options:["1 3/8 meters","1 1/2 meters","2 1/2 meters","1 5/8 meters"], answer:1,
+      why:"2 3/8 − 7/8: borrow 1 whole to get 1 11/8 − 7/8 = 1 4/8 = 1 1/2 meters." },
+    { topic:"Division & Remainders", q:"173 cookies are packed into boxes of 12. After filling as many full boxes as possible, how many cookies are left over?",
+      options:["14 cookies","15 cookies","5 cookies","7 cookies"], answer:2,
+      why:"12 × 14 = 168, and 173 − 168 = 5. So 14 full boxes are filled and 5 cookies are left over." },
+    { topic:"Coordinate Grid", q:"Three corners of a rectangle are at (1, 4), (6, 4), and (6, 1). What are the coordinates of the fourth corner?",
+      options:["(1, 1)","(6, 6)","(4, 1)","(1, 6)"], answer:0,
+      why:"The fourth corner lines up below (1, 4) and across from (6, 1), so it is (1, 1)." }
+  ],
+  reading: [
+    { topic:"Central Idea", q:"What is the central idea of the passage?",
+      options:[
+        "Suspension bridges are always better than arch bridges.",
+        "Different bridge designs handle forces in different ways, and engineers test designs before building.",
+        "Wind tunnels can destroy a bridge model.",
+        "Stone and concrete are the best building materials."], answer:1,
+      why:"The passage compares how arch and suspension bridges carry loads and explains model testing." },
+    { topic:"Text Structure", q:"How are paragraphs 2 and 3 organized?",
+      options:[
+        "They compare and contrast two types of bridges.",
+        "They list the steps for building a bridge in order.",
+        "They describe a problem and then solve it.",
+        "They give causes first and effects second."], answer:0,
+      why:"Paragraph 2 explains arch bridges (compression) and paragraph 3 explains suspension bridges (tension) — a comparison." },
+    { topic:"Inference", q:"Why would engineers choose a suspension bridge for a very wide bay?",
+      options:[
+        "Steel cables are cheaper than stone.",
+        "Its cables can support a long deck without needing ground in the middle.",
+        "Arch bridges cannot be built near water.",
+        "Suspension bridges sway less in storms."], answer:1,
+      why:"The passage says that because the cables do so much work, suspension bridges can cross very wide rivers and bays." },
+    { topic:"Context Clues", q:"In paragraph 3, the word “tension” most nearly means —",
+      options:["a squeezing force","a pulling force","a twisting force","a floating force"], answer:1,
+      why:"The cables “are pulled tight by the weight,” so tension is a pulling force — the opposite of compression." },
+    { topic:"Part A / Part B Evidence", q:"Part A: Why do engineers test bridge models in wind tunnels? Part B: Which detail best supports your answer?",
+      options:[
+        "Part A: To see how the bridge handles storms. Part B: “wind tunnels that blast air across the model to imitate storms.”",
+        "Part A: To make the bridge longer. Part B: “suspension bridges can cross very wide rivers and bays.”",
+        "Part A: To choose building materials. Part B: “stone and concrete handle squeezing very well.”",
+        "Part A: To measure the weight of cars. Part B: “carry people and vehicles safely across a gap.”"], answer:0,
+      why:"Paragraph 4 says the wind imitates storms, and a model that sways too much must be redesigned." }
+  ]
+}
+],
+claire: [
+{
+  title: "Quiz 1 · The Runaway Kite",
+  focus: "Place value, regrouping, money, time, fractions + “Mia and the Runaway Kite”",
+  passage: {
+    title: "Mia and the Runaway Kite",
+    paras: [
+      "Mia had waited all week for a windy day. At last, the trees were bending and the flags at school were flapping. She took her red kite to the park and ran across the grass. Up, up, up went the kite, dancing above the tallest tree.",
+      "Suddenly, a strong gust of wind yanked the string right out of Mia’s hands. The kite spun over the fence and landed in Mr. Chen’s garden, right on top of his tomato plants. Mia’s heart sank. She wanted to climb the fence, but she knew that would be wrong.",
+      "Mia knocked on Mr. Chen’s door and told him what had happened. He smiled and led her through the gate. Together they lifted the kite off the tomatoes. “Thank you for asking first,” he said. Mia grinned. Asking had been easier — and kinder — than climbing."
+    ]
+  },
+  math: [
+    { topic:"Place Value to 1,000", q:"In the number 647, what is the value of the digit 4?",
+      options:["4","40","400","600"], answer:1,
+      why:"The 4 is in the tens place, so its value is 4 tens, or 40." },
+    { topic:"Adding with Regrouping", q:"What is 386 + 257?",
+      options:["633","543","643","653"], answer:2,
+      why:"Ones: 6 + 7 = 13, write 3 and carry 1 ten. Tens: 8 + 5 + 1 = 14, write 4 and carry 1 hundred. Hundreds: 3 + 2 + 1 = 6. Total: 643." },
+    { topic:"Money & Change", q:"A toy costs $6.35. Sam pays with a $10 bill. How much change should Sam get?",
+      options:["$3.65","$4.65","$3.35","$4.35"], answer:0,
+      why:"Count up from $6.35: $0.65 makes $7.00, then $3.00 more makes $10.00. Change is $3.65." },
+    { topic:"Telling Time", q:"What time does the clock show?" + CLOCK_SVG,
+      options:["4:45","3:09","9:15","3:45"], answer:3,
+      why:"The short hour hand is between 3 and 4, and the long minute hand points to 9, which means 45 minutes. The time is 3:45." },
+    { topic:"Fractions", q:"A pizza is cut into 4 equal slices. Leo eats 1 slice. What fraction of the pizza is left?",
+      options:["1/4","3/4","2/4","4/3"], answer:1,
+      why:"There are 4 equal parts and 3 are left, so 3/4 of the pizza is left." }
+  ],
+  reading: [
+    { topic:"Story Elements", q:"What is the problem in the story?",
+      options:[
+        "Mia cannot find a windy day.",
+        "Mia’s kite lands in Mr. Chen’s garden.",
+        "Mr. Chen does not like tomatoes.",
+        "Mia loses her red kite at school."], answer:1,
+      why:"A gust of wind pulls the kite into Mr. Chen’s garden, and Mia must decide what to do." },
+    { topic:"Moral of the Story", q:"What lesson does Mia learn?",
+      options:[
+        "Never fly a kite on a windy day.",
+        "Climbing fences is the fastest way to get a kite.",
+        "It is better to ask for help than to take something without asking.",
+        "Tomato plants are easy to grow."], answer:2,
+      why:"Mia asks Mr. Chen instead of climbing the fence, and he thanks her for asking first." },
+    { topic:"Phonics · Silent e", q:"Which word has a silent e that makes the vowel say its name?",
+      options:["kit","kite","kid","king"], answer:1,
+      why:"In “kite,” the silent e makes the i say its name: k-ī-t. In “kit,” the i makes a short sound." },
+    { topic:"Grammar · Past Tense", q:"Which sentence tells about something that already happened?",
+      options:[
+        "Mia runs across the grass.",
+        "Mia will run across the grass.",
+        "Mia ran across the grass.",
+        "Mia is running across the grass."], answer:2,
+      why:"“Ran” is the past tense of “run,” so it tells about something that already happened." },
+    { topic:"Inference", q:"How does Mia feel when the kite lands in the garden?",
+      options:["Proud","Worried","Sleepy","Angry at Mr. Chen"], answer:1,
+      why:"The story says “Mia’s heart sank,” which shows she feels worried and disappointed." }
+  ]
+},
+{
+  title: "Quiz 2 · Seeds on the Move",
+  focus: "Place value, subtracting with regrouping, two-step problems, perimeter, 3D shapes + “Seeds on the Move”",
+  passage: {
+    title: "Seeds on the Move",
+    paras: [
+      "Plants cannot walk, but their seeds can travel far. A seed needs to land in a place with space, light, and water to grow. If all the seeds fell right under the parent plant, they would crowd each other and none would grow well. So plants have clever ways to send their seeds on trips.",
+      "Some seeds ride the wind. A dandelion seed has a fluffy parachute that catches the breeze and floats away. Other seeds ride the water. A coconut can float across the ocean and wash up on a faraway beach, ready to grow into a new palm tree.",
+      "Still other seeds hitch a ride on animals. Burrs have tiny hooks that stick to fur and socks. When the animal brushes against a bush, the burr falls off in a new place. Wind, water, or animal — every seed is a traveler."
+    ]
+  },
+  math: [
+    { topic:"Place Value to 1,000", q:"Which number has 7 hundreds, 0 tens, and 9 ones?",
+      options:["790","970","709","79"], answer:2,
+      why:"7 hundreds is 700, 0 tens is 0, and 9 ones is 9. Together they make 709." },
+    { topic:"Subtracting with Regrouping", q:"What is 702 − 468?",
+      options:["244","334","246","234"], answer:3,
+      why:"Regroup 702 as 6 hundreds, 9 tens, and 12 ones. Then 12 − 8 = 4, 9 − 6 = 3, and 6 − 4 = 2. The answer is 234." },
+    { topic:"Two-Step Word Problems", q:"Ella has 4 packs of stickers with 6 stickers in each pack. She gives 9 stickers to her friend. How many stickers does Ella have left?",
+      options:["15 stickers","24 stickers","13 stickers","19 stickers"], answer:0,
+      why:"First multiply: 4 × 6 = 24 stickers. Then subtract: 24 − 9 = 15 stickers left." },
+    { topic:"Perimeter", q:"A rectangle is 8 centimeters long and 5 centimeters wide. What is its perimeter?",
+      options:["13 centimeters","40 centimeters","26 centimeters","21 centimeters"], answer:2,
+      why:"Perimeter is the distance around: 8 + 5 + 8 + 5 = 26 centimeters." },
+    { topic:"3D Shapes", q:"Which 3D shape has 6 faces that are all squares?",
+      options:["Sphere","Cone","Cylinder","Cube"], answer:3,
+      why:"A cube has 6 square faces — top, bottom, front, back, left, and right." }
+  ],
+  reading: [
+    { topic:"Main Idea", q:"What is the passage mostly about?",
+      options:[
+        "How to grow a palm tree on a beach",
+        "The different ways seeds travel to new places",
+        "Why animals brush against bushes",
+        "How dandelions make parachutes"], answer:1,
+      why:"Each paragraph tells about a way seeds travel: by wind, by water, and by animals." },
+    { topic:"Informational Text Features", q:"If this passage were in a science book, where would you look to find the meaning of the word “burr”?",
+      options:["The caption under a photo","The glossary at the back of the book","The title of the passage","The first sentence"], answer:1,
+      why:"A glossary is a mini-dictionary at the back of a nonfiction book that explains important words." },
+    { topic:"Word Parts · Suffixes", q:"The word “fluffy” ends with the suffix -y. What does “fluffy” mean in the passage?",
+      options:["Full of fluff","Without fluff","Fluff again","To fluff something"], answer:0,
+      why:"The suffix -y can mean “full of.” A fluffy parachute is full of soft, light fluff." },
+    { topic:"Syllables", q:"How many syllables are in the word “animal”?",
+      options:["2","3","4","1"], answer:1,
+      why:"Say it slowly and clap: an-i-mal. That is 3 syllables." },
+    { topic:"Inference", q:"Why is it good for seeds to travel away from the parent plant?",
+      options:[
+        "The parent plant does not like seeds.",
+        "Seeds grow faster when they float.",
+        "They get more space, light, and water to grow.",
+        "Animals need seeds to eat."], answer:2,
+      why:"Paragraph 1 says seeds under the parent would crowd each other, so traveling gives them room to grow." }
+  ]
+},
+{
+  title: "Quiz 3 · Rainy-Day Lemonade",
+  focus: "Coins, elapsed time, measurement, graphs, regrouping + “Leo’s Rainy-Day Stand”",
+  passage: {
+    title: "Leo’s Rainy-Day Stand",
+    paras: [
+      "Leo had a big plan. He squeezed lemons, stirred in sugar, and set up his lemonade stand at the end of the driveway. He even painted a sign with bright yellow letters. Today, he thought, everyone on the street will buy a cup.",
+      "Then the sky turned gray, and rain began to patter on the sign. The street emptied. Nobody wanted cold lemonade in the rain. Leo sat under the porch roof, watching his cups fill with raindrops, feeling very unhappy.",
+      "Suddenly Leo had a new idea. He carried the lemonade inside, warmed it in a pot with a little honey, and made a new sign: “Warm Lemon Honey Drink!” Neighbors hurrying home in the rain stopped to buy a warm cup. Leo’s plan had changed, but his day was saved."
+    ]
+  },
+  math: [
+    { topic:"Money · Coins", q:"How much money is 3 quarters, 2 dimes, and 4 pennies?",
+      options:["89¢","94¢","99¢","$1.04"], answer:2,
+      why:"3 quarters = 75¢, 2 dimes = 20¢, and 4 pennies = 4¢. 75 + 20 + 4 = 99¢." },
+    { topic:"Elapsed Time", q:"A movie starts at 2:20 and ends at 3:05. How long is the movie?",
+      options:["25 minutes","35 minutes","85 minutes","45 minutes"], answer:3,
+      why:"From 2:20 to 3:00 is 40 minutes, and from 3:00 to 3:05 is 5 more minutes. 40 + 5 = 45 minutes." },
+    { topic:"Measurement", q:"A ribbon is 36 inches long. It is cut into 4 equal pieces. How long is each piece?",
+      options:["9 inches","8 inches","12 inches","6 inches"], answer:0,
+      why:"36 ÷ 4 = 9, so each piece is 9 inches long." },
+    { topic:"Data & Graphs", q:"The graph shows the class’s favorite activities. How many more students chose Art than Music?" + CHART_HTML,
+      options:["6 students","9 students","21 students","3 students"], answer:1,
+      why:"Art has 15 votes and Music has 6 votes. 15 − 6 = 9 more students chose Art." },
+    { topic:"Adding with Regrouping", q:"What is 478 + 365?",
+      options:["833","743","843","853"], answer:2,
+      why:"Ones: 8 + 5 = 13, write 3 and carry 1. Tens: 7 + 6 + 1 = 14, write 4 and carry 1. Hundreds: 4 + 3 + 1 = 8. Total: 843." }
+  ],
+  reading: [
+    { topic:"Story Elements", q:"What is Leo’s problem in the story?",
+      options:[
+        "He runs out of lemons and sugar.",
+        "Rain keeps customers away from his lemonade stand.",
+        "His sign is painted the wrong color.",
+        "The neighbors do not like honey."], answer:1,
+      why:"The rain empties the street, and nobody wants cold lemonade in the rain." },
+    { topic:"Moral of the Story", q:"What lesson does the story teach?",
+      options:[
+        "Always check the weather before making a plan.",
+        "Warm drinks taste better than cold drinks.",
+        "When a plan does not work, you can change it and try a new idea.",
+        "Selling lemonade is the best way to earn money."], answer:2,
+      why:"Leo changes his cold lemonade into a warm drink, and his new idea saves the day." },
+    { topic:"Word Parts · Prefixes", q:"Leo feels “unhappy.” The prefix un- means “not.” What does “unhappy” mean?",
+      options:["Very happy","Not happy","Happy again","Happy before"], answer:1,
+      why:"Un- means “not,” so unhappy means not happy." },
+    { topic:"Grammar · Verb Agreement", q:"Which sentence is written correctly?",
+      options:[
+        "The neighbors stops to buy a cup.",
+        "The neighbors stop to buy a cup.",
+        "The neighbors stopping to buy a cup.",
+        "The neighbors stoped to buy a cup."], answer:1,
+      why:"“Neighbors” is plural, so the verb is “stop” without an -s: The neighbors stop." },
+    { topic:"Inference", q:"Why do the neighbors stop at Leo’s stand at the end?",
+      options:[
+        "They want a warm drink on a rainy day.",
+        "They feel sorry for Leo.",
+        "The sign is bright yellow.",
+        "They are thirsty from running."], answer:0,
+      why:"Neighbors hurrying home in the rain buy the warm lemon honey drink Leo invented." }
+  ]
+},
+{
+  title: "Quiz 4 · Hermit Crabs",
+  focus: "Expanded form, regrouping, fractions, 2D shapes, two-step problems + “A Home on Its Back”",
+  passage: {
+    title: "A Home on Its Back",
+    paras: [
+      "A hermit crab is a small crab with a soft, squishy tail. Unlike other crabs, it does not grow a hard shell of its own. Instead, it finds an empty shell left behind by a snail and moves in. The borrowed shell protects its soft body from hungry fish and birds.",
+      "But a hermit crab keeps growing, and its borrowed home does not. When the shell gets too tight, the crab must find a bigger one. It peeks at empty shells, taps them with its claws, and even tries them on. A good shell is roomy but not too heavy to carry.",
+      "Sometimes many hermit crabs line up from biggest to smallest next to a new, empty shell. When the biggest crab moves into the new shell, the next crab takes the old one, and so on down the line. In one busy minute, every crab gets a better home!"
+    ]
+  },
+  math: [
+    { topic:"Place Value · Expanded Form", q:"Which number is 900 + 40 + 6?",
+      options:["964","946","496","90046"], answer:1,
+      why:"900 + 40 + 6 = 946. The 9 is in the hundreds place, the 4 in the tens place, and the 6 in the ones place." },
+    { topic:"Subtracting with Regrouping", q:"What is 531 − 278?",
+      options:["263","353","247","253"], answer:3,
+      why:"Regroup: ones 11 − 8 = 3, tens 2 − 7 needs regrouping so 12 − 7 = 5, hundreds 4 − 2 = 2. The answer is 253." },
+    { topic:"Fractions", q:"What fraction of the rectangle is shaded?" + THIRDS_SVG,
+      options:["2/3","1/3","3/2","2/2"], answer:0,
+      why:"The rectangle is divided into 3 equal parts and 2 are shaded, so 2/3 is shaded." },
+    { topic:"2D Shapes", q:"Which shape has exactly 5 sides and 5 corners?",
+      options:["Hexagon","Quadrilateral","Pentagon","Triangle"], answer:2,
+      why:"A pentagon has 5 sides and 5 corners. A hexagon has 6, a quadrilateral has 4, and a triangle has 3." },
+    { topic:"Two-Step Word Problems", q:"A baker makes 5 trays of muffins with 8 muffins on each tray. She sells 27 muffins. How many muffins are left?",
+      options:["13 muffins","40 muffins","23 muffins","17 muffins"], answer:0,
+      why:"First multiply: 5 × 8 = 40 muffins. Then subtract: 40 − 27 = 13 muffins left." }
+  ],
+  reading: [
+    { topic:"Main Idea", q:"What is the passage mostly about?",
+      options:[
+        "How snails grow their shells",
+        "How hermit crabs find and change their shell homes",
+        "Why fish and birds hunt crabs",
+        "How to line up from biggest to smallest"], answer:1,
+      why:"The passage explains why hermit crabs borrow shells and how they trade up to bigger ones." },
+    { topic:"Informational Text Features", q:"A photo in this article shows crabs in a line. What is the job of the caption under the photo?",
+      options:[
+        "To tell the meaning of hard words",
+        "To explain what the photo shows",
+        "To list the chapters in the book",
+        "To ask the reader a question"], answer:1,
+      why:"A caption is the text under a photo or picture that explains what it shows." },
+    { topic:"Syllables", q:"How many syllables are in the word “protects”?",
+      options:["1","2","3","4"], answer:1,
+      why:"Say it slowly: pro-tects. That is 2 syllables." },
+    { topic:"Word Parts · Suffixes", q:"“A good shell is roomy but not too heavy.” The word “roomy” means —",
+      options:["full of rooms","having lots of space","without space","a small room"], answer:1,
+      why:"The suffix -y means “full of.” A roomy shell has lots of space inside." },
+    { topic:"Grammar · Capitalization", q:"Which sentence uses capital letters correctly?",
+      options:[
+        "the hermit crab lives near the Ocean.",
+        "The hermit Crab lives near the ocean.",
+        "The hermit crab lives near the ocean.",
+        "the Hermit crab lives near the ocean."], answer:2,
+      why:"Only the first word of the sentence needs a capital letter here: “The hermit crab lives near the ocean.”" }
+  ]
+}
+]
+};
+
+/* ---- Extra quiz bank: Quizzes 5-12 for each student ---- */
+QUIZZES.caleb.push(
+{
+  title: "Quiz 5 · Dancing Bees",
+  focus: "Powers of 10, decimal addition, fractions, division, coordinates + “The Dance of the Bees”",
+  passage: { title: "The Dance of the Bees", paras: [
+    "When a honeybee finds a patch of flowers full of nectar, she does not keep the secret to herself. Back at the hive, she performs a special dance on the honeycomb while other bees crowd around her, touching her with their antennae. The dance is a map, and the other bees can read it.",
+    "The shape of the dance tells the bees where to go. The dancer waggles her body as she walks in a straight line, then loops back around. The angle of her straight run compared with straight up on the comb matches the angle of the flowers compared with the sun. If she waggles straight up, the flowers are toward the sun; if she waggles at an angle, the flowers lie at that angle from the sun.",
+    "The length of the waggle run carries information too. A longer waggle means a longer trip: roughly, each second of waggling stands for about a kilometer of flying. The dancer also carries the scent of the flowers on her body, so recruits know what smell to search for when they arrive.",
+    "Scientists who decoded the dance were astonished that an insect could share directions so precisely. The dance lets a colony send hundreds of workers to the best flowers quickly, instead of every bee searching alone. In the hive, information is as valuable as nectar itself."
+  ]},
+  math: [
+    { topic:"Powers of 10", q:"What is 4.07 × 100?", options:["40.7","407","4,070","0.407"], answer:1,
+      why:"Multiplying by 100 moves the decimal point 2 places right: 4.07 → 40.7 → 407." },
+    { topic:"Adding Decimals", q:"What is 12.85 + 3.7?", options:["16.55","15.92","16.12","15.55"], answer:0,
+      why:"Line up the decimal points: 12.85 + 3.70 = 16.55." },
+    { topic:"Adding Fractions", q:"What is 2 3/5 + 1 2/3?", options:["3 5/8","4 4/15","3 4/15","4 1/15"], answer:1,
+      why:"Use denominator 15: 2 9/15 + 1 10/15 = 3 19/15 = 4 4/15." },
+    { topic:"Multi-Digit Division", q:"What is 2,352 ÷ 28?", options:["74","94","84","86"], answer:2,
+      why:"28 × 80 = 2,240 and 28 × 4 = 112. 2,240 + 112 = 2,352, so the quotient is 84." },
+    { topic:"Coordinate Grid", q:"Point A is at (2, 5). Point B is 4 units right and 3 units down from A. What are the coordinates of B?",
+      options:["(6, 2)","(5, 1)","(6, 8)","(1, 6)"], answer:0,
+      why:"Right adds to x: 2 + 4 = 6. Down subtracts from y: 5 − 3 = 2. So B is (6, 2)." }
+  ],
+  reading: [
+    { topic:"Central Idea", q:"What is the central idea of the passage?",
+      options:["Honeybees collect nectar from flowers.","A honeybee’s dance shares the direction and distance of flowers with the colony.","Scientists study bees by watching honeycombs.","Bees prefer flowers that smell sweet."], answer:1,
+      why:"The passage explains how the dance encodes direction, distance, and scent for other bees." },
+    { topic:"Text Structure", q:"How do paragraphs 2 and 3 work together?",
+      options:["They compare two kinds of dances.","They explain two parts of the same code: direction, then distance.","They tell events in time order.","They state a problem and solve it."], answer:1,
+      why:"Paragraph 2 explains the angle (direction) and paragraph 3 explains the waggle length (distance)." },
+    { topic:"Inference", q:"A dancer waggles for about 3 seconds. About how far away are the flowers?",
+      options:["About 3 meters","About 300 meters","About 3 kilometers","About 30 kilometers"], answer:2,
+      why:"Each second of waggling stands for about a kilometer, so 3 seconds means about 3 kilometers." },
+    { topic:"Context Clues", q:"In paragraph 3, the word “recruits” most nearly means —",
+      options:["bees that are leaving the hive","bees being sent out to the flowers","the flowers themselves","scientists watching the dance"], answer:1,
+      why:"The recruits are the bees who will fly out and search for the scent the dancer carries." },
+    { topic:"Part A / Part B Evidence", q:"Part A: Why is the dance valuable to the colony? Part B: Which detail best supports your answer?",
+      options:["Part A: It keeps bees warm. Part B: “other bees crowd around her.”",
+        "Part A: It lets many workers find the best flowers quickly. Part B: “The dance lets a colony send hundreds of workers to the best flowers quickly, instead of every bee searching alone.”",
+        "Part A: It helps scientists decode maps. Part B: “Scientists who decoded the dance were astonished.”",
+        "Part A: It makes nectar taste sweeter. Part B: “information is as valuable as nectar itself.”"], answer:1,
+      why:"Paragraph 4 states the benefit directly: workers reach the best flowers without each searching alone." }
+  ]
+},
+{
+  title: "Quiz 6 · Wetlands at Work",
+  focus: "Decimal multiplication, fraction subtraction, scaling, PEMDAS, remainders + “Wetlands at Work”",
+  passage: { title: "Wetlands at Work", paras: [
+    "A wetland is land that is soaked with water for much of the year — a marsh, a swamp, or the muddy edge of a pond. For a long time, people drained wetlands to build farms and towns, treating them as wasted land. Today, scientists understand that wetlands quietly do several important jobs at once.",
+    "First, wetlands act like sponges. When heavy rain falls, their soil and plants soak up floodwater and release it slowly, protecting towns downstream. Second, wetland plants and microbes filter the water, trapping mud and absorbing extra fertilizer before it reaches rivers and lakes.",
+    "Wetlands are also nurseries for wildlife. Young fish hide among the reeds, frogs lay eggs in the shallow water, and migrating birds rest and feed there on long journeys. Many species that people value — including ducks, crabs, and some fish — depend on wetlands for part of their lives.",
+    "Because a drained wetland is hard to rebuild, many communities now protect the ones that remain and restore others by letting water return. The lesson is simple: land that looks empty and muddy may be working harder than anyone realized."
+  ]},
+  math: [
+    { topic:"Multiplying Decimals", q:"What is 2.4 × 1.5?", options:["3.6","36","3.06","2.9"], answer:0,
+      why:"24 × 15 = 360. The factors have 2 decimal places in total, so the product is 3.60, or 3.6." },
+    { topic:"Subtracting Fractions", q:"What is 5 1/6 − 2 3/4?", options:["3 5/12","2 5/12","2 7/12","3 1/12"], answer:1,
+      why:"Use denominator 12: 5 2/12 − 2 9/12. Borrow: 4 14/12 − 2 9/12 = 2 5/12." },
+    { topic:"Fraction Scaling", q:"Without calculating, which product is less than 3/5?",
+      options:["3/5 × 4/3","3/5 × 5/5","3/5 × 7/6","3/5 × 2/3"], answer:3,
+      why:"Multiplying by a factor less than 1 shrinks the number. Only 2/3 is less than 1." },
+    { topic:"Order of Operations", q:"Evaluate: 3² + 5 × (12 − 8) − 6", options:["35","23","17","29"], answer:1,
+      why:"3² = 9 and (12 − 8) = 4, so 5 × 4 = 20. Then 9 + 20 − 6 = 23." },
+    { topic:"Division & Remainders", q:"A teacher has 158 pencils to share equally among 9 tables. How many pencils will be left over?",
+      options:["4 pencils","5 pencils","6 pencils","17 pencils"], answer:1,
+      why:"9 × 17 = 153, and 158 − 153 = 5 pencils left over." }
+  ],
+  reading: [
+    { topic:"Central Idea", q:"What is the central idea of the passage?",
+      options:["Wetlands should be drained for farms.","Wetlands do important jobs, so they should be protected.","Frogs lay eggs in shallow water.","Floods are dangerous for towns."], answer:1,
+      why:"The passage describes the jobs wetlands do and ends with protecting and restoring them." },
+    { topic:"Text Structure", q:"What is the main purpose of paragraph 2?",
+      options:["To explain two jobs wetlands do: soaking up floods and filtering water","To compare marshes and swamps","To tell the history of draining wetlands","To describe migrating birds"], answer:0,
+      why:"Paragraph 2 begins “First” and “Second,” listing the sponge and filtering jobs." },
+    { topic:"Inference", q:"Why is a drained wetland hard to replace, according to the passage’s logic?",
+      options:["Nobody knows where wetlands were.","Its soil, plants, and wildlife take a long time to return.","Towns refuse to move.","Rain no longer falls there."], answer:1,
+      why:"The passage says a drained wetland is hard to rebuild, so communities protect remaining ones instead." },
+    { topic:"Context Clues", q:"In paragraph 3, the word “nurseries” most nearly means —",
+      options:["places where young animals grow","stores that sell plants","deep parts of a lake","nests built by birds"], answer:0,
+      why:"Young fish hide and frogs lay eggs there — a nursery is a place where the young are raised." },
+    { topic:"Part A / Part B Evidence", q:"Part A: How do wetlands protect towns from floods? Part B: Which detail best supports your answer?",
+      options:["Part A: They block rivers with reeds. Part B: “Young fish hide among the reeds.”",
+        "Part A: They soak up floodwater and release it slowly. Part B: “their soil and plants soak up floodwater and release it slowly, protecting towns downstream.”",
+        "Part A: They absorb fertilizer. Part B: “absorbing extra fertilizer before it reaches rivers and lakes.”",
+        "Part A: Birds warn towns of floods. Part B: “migrating birds rest and feed there.”"], answer:1,
+      why:"Paragraph 2 compares wetlands to sponges that soak up and slowly release floodwater." }
+  ]
+},
+{
+  title: "Quiz 7 · Rivers of Ice",
+  focus: "Rounding, powers of 10, fraction addition, coordinates, decimal division + “Rivers of Ice”",
+  passage: { title: "Rivers of Ice", paras: [
+    "A glacier is a river made of ice. High in cold mountains, snow piles up year after year. The weight of new snow squeezes the old snow below into solid ice, and gravity slowly pulls the whole mass downhill — sometimes only a few centimeters a day, sometimes several meters.",
+    "As a glacier moves, it acts like a giant sheet of sandpaper. Rocks frozen into its bottom scrape and grind the valley floor, carving deep U-shaped valleys over thousands of years. When the ice melts at the glacier’s lower end, it drops the rocks and gravel it carried in piles called moraines.",
+    "Glaciers also store fresh water. In dry summers, meltwater from mountain glaciers keeps rivers flowing for farms and towns far below. But when glaciers shrink faster than new snow can replace them, that stored water is gradually lost.",
+    "Scientists measure glaciers every year to track how they are changing. Old photographs, marks on valley walls, and satellite images all help. A glacier’s slow movement may be hard to see, but its changes tell a clear story about the climate around it."
+  ]},
+  math: [
+    { topic:"Rounding Decimals", q:"Round 7.849 to the nearest tenth.", options:["7.8","7.9","7.85","8.0"], answer:0,
+      why:"The tenths digit is 8 and the digit after it is 4, which is less than 5, so 7.849 rounds to 7.8." },
+    { topic:"Powers of 10", q:"What is 63.5 ÷ 1,000?", options:["6.35","0.635","0.0635","635"], answer:2,
+      why:"Dividing by 1,000 moves the decimal point 3 places left: 63.5 → 6.35 → 0.635 → 0.0635." },
+    { topic:"Adding Fractions", q:"A recipe needs 3/4 cup of flour and 2/3 cup of oats. How many cups is that in all?",
+      options:["5/7 cup","1 5/12 cups","1 1/12 cups","5/12 cup"], answer:1,
+      why:"Use denominator 12: 9/12 + 8/12 = 17/12 = 1 5/12 cups." },
+    { topic:"Coordinate Grid", q:"Which point is located at (5, 2)? A point 5 units right and 2 units up, or a point 2 units right and 5 units up?",
+      options:["5 units right and 2 units up","2 units right and 5 units up","5 units up and 2 units right","Both describe the same point"], answer:0,
+      why:"The first number is the x-coordinate (right), and the second is the y-coordinate (up)." },
+    { topic:"Dividing Decimals", q:"What is 4.8 ÷ 0.6?", options:["0.8","8","80","28.8"], answer:1,
+      why:"Multiply both numbers by 10: 48 ÷ 6 = 8." }
+  ],
+  reading: [
+    { topic:"Central Idea", q:"What is the central idea of the passage?",
+      options:["Glaciers move too slowly to matter.","Glaciers shape land, store water, and reveal climate change.","Moraines are piles of gravel.","Satellites take pictures of mountains."], answer:1,
+      why:"The passage covers glacier movement, land carving, water storage, and climate tracking." },
+    { topic:"Cause and Effect", q:"What causes a glacier to move downhill?",
+      options:["Meltwater pushing it","Gravity pulling the heavy ice","Wind blowing on the snow","Rocks scraping the valley"], answer:1,
+      why:"Paragraph 1 says gravity slowly pulls the mass of ice downhill." },
+    { topic:"Inference", q:"Why would farms far below a glacier care if the glacier shrinks?",
+      options:["They use glacier ice to cool crops.","Meltwater keeps their rivers flowing in dry summers.","Glaciers block the sun.","Moraines fertilize their fields."], answer:1,
+      why:"Paragraph 3 says meltwater keeps rivers flowing for farms and towns in dry summers." },
+    { topic:"Context Clues", q:"In paragraph 2, the word “carving” most nearly means —",
+      options:["cutting and shaping","melting quickly","piling up","freezing solid"], answer:0,
+      why:"Rocks scrape and grind the valley floor, cutting it into a U shape." },
+    { topic:"Part A / Part B Evidence", q:"Part A: How do scientists know glaciers are changing? Part B: Which detail best supports your answer?",
+      options:["Part A: They listen to the ice crack. Part B: “its changes tell a clear story.”",
+        "Part A: They measure glaciers every year and compare records. Part B: “Old photographs, marks on valley walls, and satellite images all help.”",
+        "Part A: They count moraines. Part B: “it drops the rocks and gravel it carried.”",
+        "Part A: They watch rivers dry up. Part B: “that stored water is gradually lost.”"], answer:1,
+      why:"Paragraph 4 lists yearly measurements, old photographs, wall marks, and satellite images." }
+  ]
+},
+{
+  title: "Quiz 8 · Strong Bones",
+  focus: "Long division, PEMDAS, fraction subtraction, money, scaling + “The Framework Inside You”",
+  passage: { title: "The Framework Inside You", paras: [
+    "Beneath your skin is a framework of about 206 bones. Without it, you would be as floppy as a jellyfish. Bones give your body its shape, protect soft organs like your brain and heart, and work with muscles to let you move.",
+    "Bones may look solid and still, but they are alive. Inside many bones is a soft tissue called marrow, where new blood cells are made. The outer layer of bone is dense and hard, while the inside is a spongy network of tiny beams that keeps the bone strong without making it too heavy.",
+    "Where two bones meet, there is a joint. Some joints, like your knee, work like hinges and bend in one direction. Others, like your shoulder, are ball-and-socket joints that let your arm swing in almost every direction. Smooth cartilage and a slippery fluid keep the bone ends from grinding against each other.",
+    "Bones also respond to how you use them. Running, jumping, and climbing signal your body to make bones denser and stronger, while long periods without activity let them weaken. The framework inside you is not just built once — it is rebuilt, a little at a time, throughout your life."
+  ]},
+  math: [
+    { topic:"Multi-Digit Division", q:"What is 4,725 ÷ 15?", options:["305","315","325","295"], answer:1,
+      why:"15 × 300 = 4,500. The remaining 225 is 15 × 15. So 300 + 15 = 315." },
+    { topic:"Order of Operations", q:"Evaluate: (18 − 6) ÷ 3 + 4²", options:["20","36","12","24"], answer:0,
+      why:"(18 − 6) = 12, 12 ÷ 3 = 4, and 4² = 16. Then 4 + 16 = 20." },
+    { topic:"Subtracting Fractions", q:"What is 3 2/9 − 1 5/6?", options:["1 7/18","2 7/18","1 13/18","2 1/18"], answer:0,
+      why:"Use denominator 18: 3 4/18 − 1 15/18. Borrow: 2 22/18 − 1 15/18 = 1 7/18." },
+    { topic:"Decimal Operations", q:"Tickets cost $8.25 each. How much do 4 tickets cost?",
+      options:["$32.00","$33.00","$32.25","$24.75"], answer:1,
+      why:"4 × $8 = $32 and 4 × $0.25 = $1.00, for a total of $33.00." },
+    { topic:"Fraction Scaling", q:"Which is true about 12 × 5/4 without calculating?",
+      options:["It is less than 12.","It is equal to 12.","It is greater than 12.","It equals 5/4."], answer:2,
+      why:"5/4 is greater than 1, so multiplying 12 by 5/4 gives a result greater than 12." }
+  ],
+  reading: [
+    { topic:"Central Idea", q:"What is the central idea of the passage?",
+      options:["People have about 206 bones.","Bones are living structures that support, protect, and adapt.","Knees work like hinges.","Marrow makes blood cells."], answer:1,
+      why:"The passage shows bones supporting and protecting the body, staying alive, and adapting to use." },
+    { topic:"Text Structure", q:"How is paragraph 3 organized?",
+      options:["It compares two kinds of joints.","It lists steps in time order.","It gives a cause and its effect.","It states an opinion."], answer:0,
+      why:"Paragraph 3 contrasts hinge joints like the knee with ball-and-socket joints like the shoulder." },
+    { topic:"Inference", q:"Why is the spongy inside of a bone useful?",
+      options:["It makes bones heavier.","It keeps bones strong without too much weight.","It produces cartilage.","It lets joints bend."], answer:1,
+      why:"The passage says the spongy network keeps the bone strong without making it too heavy." },
+    { topic:"Context Clues", q:"In paragraph 1, the word “framework” most nearly means —",
+      options:["a supporting structure","a type of muscle","a soft organ","a picture frame"], answer:0,
+      why:"Bones give the body shape and support, like the frame of a building." },
+    { topic:"Part A / Part B Evidence", q:"Part A: How does exercise affect bones? Part B: Which detail best supports your answer?",
+      options:["Part A: It makes bones longer. Part B: “rebuilt, a little at a time.”",
+        "Part A: It signals the body to make bones denser and stronger. Part B: “Running, jumping, and climbing signal your body to make bones denser and stronger.”",
+        "Part A: It wears cartilage away. Part B: “keep the bone ends from grinding.”",
+        "Part A: It stops marrow from working. Part B: “new blood cells are made.”"], answer:1,
+      why:"Paragraph 4 states this effect directly and contrasts it with inactivity." }
+  ]
+});
+
+QUIZZES.caleb.push(
+{
+  title: "Quiz 9 · Listening to Earthquakes",
+  focus: "Place value, decimal subtraction, fractions, remainders, coordinates + “Listening to Earthquakes”",
+  passage: { title: "Listening to Earthquakes", paras: [
+    "Deep underground, huge slabs of rock called tectonic plates press against each other. Most of the time they are locked in place, but the pressure keeps building. When the rock finally slips, energy races outward in waves — an earthquake. At the surface, the ground may shake for only a few seconds, yet the waves travel around the whole planet.",
+    "Scientists record those waves with instruments called seismographs. A seismograph has a heavy weight that stays almost still while the ground moves around it. The difference between the moving ground and the still weight is drawn as a zigzag line. Small wiggles mean small shaking; huge spikes mean a powerful quake.",
+    "By comparing records from stations in different places, scientists can locate where the earthquake began. The fastest waves arrive first and slower waves follow, and the gap between them grows with distance. Timing that gap at three or more stations lets scientists pinpoint the source on a map.",
+    "No one can yet predict exactly when an earthquake will strike. But seismographs still save lives: they can detect the first fast waves and send a warning seconds before the stronger shaking arrives, giving people time to drop, cover, and hold on."
+  ]},
+  math: [
+    { topic:"Place Value", q:"Which number is 100 times as great as 4.6?",
+      options:["46","460","4,600","0.046"], answer:1,
+      why:"Multiplying by 100 moves the decimal point 2 places right: 4.6 → 46 → 460." },
+    { topic:"Subtracting Decimals", q:"What is 15.2 − 6.75?", options:["8.45","9.55","8.55","9.45"], answer:0,
+      why:"15.20 − 6.75 = 8.45. Borrow from the tenths place to subtract hundredths." },
+    { topic:"Adding Fractions", q:"What is 7/8 + 5/6?", options:["12/14","1 17/24","1 5/24","1 1/2"], answer:1,
+      why:"Use denominator 24: 21/24 + 20/24 = 41/24 = 1 17/24." },
+    { topic:"Division & Remainders", q:"365 days are grouped into weeks of 7 days. How many full weeks are there, and how many days are left over?",
+      options:["52 weeks, 1 day left","51 weeks, 8 days left","52 weeks, 0 days left","50 weeks, 15 days left"], answer:0,
+      why:"7 × 52 = 364, and 365 − 364 = 1 day left over." },
+    { topic:"Coordinate Grid", q:"A treasure map marks X at (3, 7) and Y at (3, 2). How many units apart are X and Y?",
+      options:["3 units","9 units","5 units","7 units"], answer:2,
+      why:"Both points have x = 3, so the distance is the difference in y: 7 − 2 = 5 units." }
+  ],
+  reading: [
+    { topic:"Central Idea", q:"What is the central idea of the passage?",
+      options:["Earthquakes can be predicted exactly.","Seismographs record earthquake waves and help scientists locate quakes and warn people.","Tectonic plates never move.","Zigzag lines are drawn by hand."], answer:1,
+      why:"The passage explains how seismographs work, locate quakes, and provide early warning." },
+    { topic:"Cause and Effect", q:"What causes an earthquake, according to the passage?",
+      options:["Waves traveling around the planet","Locked rock suddenly slipping after pressure builds","A seismograph weight moving","People dropping and covering"], answer:1,
+      why:"Paragraph 1 says pressure builds until the rock slips, sending out energy waves." },
+    { topic:"Inference", q:"Why does the gap between fast and slow waves help locate an earthquake?",
+      options:["The gap is the same everywhere.","A bigger gap means the quake is farther from that station.","Slow waves are stronger.","Stations can hear the gap."], answer:1,
+      why:"The passage says the gap grows with distance, so timing it at several stations pinpoints the source." },
+    { topic:"Context Clues", q:"In paragraph 3, the word “pinpoint” most nearly means —",
+      options:["find the exact location of","draw a picture of","measure the strength of","predict the time of"], answer:0,
+      why:"Scientists use three stations to find exactly where the earthquake began." },
+    { topic:"Part A / Part B Evidence", q:"Part A: How can seismographs save lives even without predicting earthquakes? Part B: Which detail best supports your answer?",
+      options:["Part A: They stop the shaking. Part B: “the ground may shake for only a few seconds.”",
+        "Part A: They warn people seconds before strong shaking. Part B: “send a warning seconds before the stronger shaking arrives, giving people time to drop, cover, and hold on.”",
+        "Part A: They move tectonic plates. Part B: “huge slabs of rock press against each other.”",
+        "Part A: They draw zigzag lines. Part B: “huge spikes mean a powerful quake.”"], answer:1,
+      why:"Paragraph 4 explains the early-warning benefit directly." }
+  ]
+},
+{
+  title: "Quiz 10 · Life in the Treetops",
+  focus: "Powers of 10, rounding, scaling, PEMDAS, fractions + “Life in the Treetops”",
+  passage: { title: "Life in the Treetops", paras: [
+    "In a tropical rainforest, most of the action happens high above the ground. The tops of the tallest trees form a leafy roof called the canopy, where sunlight is plentiful and flowers and fruit are abundant. Scientists estimate that more than half of all rainforest species live in this layer.",
+    "Canopy animals are built for life in the branches. Monkeys use long tails as a fifth hand for gripping. Tree frogs have sticky toe pads that cling to wet leaves. Even plants live up there: orchids and ferns grow on branches, catching rain and fallen leaves for food instead of rooting in soil.",
+    "Life in the canopy has challenges, too. Water drains away quickly, so many canopy plants have thick leaves that store moisture. Animals must cross gaps between trees, and a fall can be deadly, which is why some frogs and lizards have flattened bodies that let them glide from tree to tree.",
+    "For years the canopy was the least explored part of the forest because it was so hard to reach. Now researchers climb ropes, build walkways, and even float platforms above the trees. Every trip upward reveals species that were unknown to science, living their whole lives in the treetops."
+  ]},
+  math: [
+    { topic:"Powers of 10", q:"8,400,000 = 8.4 × 10 to what power?", options:["10⁵","10⁶","10⁷","10⁴"], answer:1,
+      why:"8.4 × 1,000,000 = 8,400,000, and 1,000,000 is 10⁶." },
+    { topic:"Rounding Decimals", q:"Round 19.96 to the nearest tenth.", options:["19.9","20.0","19.10","20.9"], answer:1,
+      why:"The hundredths digit is 6, so round the tenths digit 9 up, which carries: 19.96 → 20.0." },
+    { topic:"Fraction Scaling", q:"A ribbon 9 meters long is cut to 2/3 of its length. Without calculating exactly, the new length is —",
+      options:["greater than 9 meters","equal to 9 meters","less than 9 meters","exactly 3 meters"], answer:2,
+      why:"Multiplying by 2/3, a factor less than 1, gives a length less than 9 meters (it is 6 meters)." },
+    { topic:"Order of Operations", q:"Evaluate: 40 − 3 × (2 + 5) + 1", options:["20","260","14","34"], answer:0,
+      why:"(2 + 5) = 7 and 3 × 7 = 21. Then 40 − 21 + 1 = 20." },
+    { topic:"Subtracting Fractions", q:"What is 4 1/3 − 1 3/4?", options:["2 7/12","3 7/12","2 5/12","3 5/12"], answer:0,
+      why:"Use denominator 12: 4 4/12 − 1 9/12. Borrow: 3 16/12 − 1 9/12 = 2 7/12." }
+  ],
+  reading: [
+    { topic:"Central Idea", q:"What is the central idea of the passage?",
+      options:["Rainforests are hard to explore.","The rainforest canopy is full of life adapted to the treetops.","Monkeys have long tails.","Orchids grow on branches."], answer:1,
+      why:"Each paragraph describes canopy life and how plants and animals are adapted to it." },
+    { topic:"Text Structure", q:"What is the main purpose of paragraph 3?",
+      options:["To describe challenges of canopy life and how living things cope","To compare the canopy with the forest floor","To explain how scientists climb trees","To list canopy animals in order"], answer:0,
+      why:"Paragraph 3 begins with challenges — water draining, gaps, falls — and gives adaptations." },
+    { topic:"Inference", q:"Why do canopy orchids catch fallen leaves?",
+      options:["To hide from monkeys","Because they have no soil, so leaves provide food","To store rainwater","To attract frogs"], answer:1,
+      why:"Paragraph 2 says they catch rain and fallen leaves for food instead of rooting in soil." },
+    { topic:"Context Clues", q:"In paragraph 1, the word “abundant” most nearly means —",
+      options:["scarce","plentiful","colorful","dangerous"], answer:1,
+      why:"Sunlight, flowers, and fruit are plentiful in the canopy, which is why so many species live there." },
+    { topic:"Part A / Part B Evidence", q:"Part A: Why was the canopy explored last? Part B: Which detail best supports your answer?",
+      options:["Part A: It had no animals. Part B: “more than half of all rainforest species live in this layer.”",
+        "Part A: It was hard to reach. Part B: “it was the least explored part of the forest because it was so hard to reach.”",
+        "Part A: It was too dark. Part B: “sunlight is plentiful.”",
+        "Part A: Scientists feared gliding lizards. Part B: “a fall can be deadly.”"], answer:1,
+      why:"Paragraph 4 states the reason directly: the canopy was hard to reach." }
+  ]
+},
+{
+  title: "Quiz 11 · Living in Orbit",
+  focus: "Decimal multiplication and division, fraction subtraction, division, coordinates + “Living in Orbit”",
+  passage: { title: "Living in Orbit", paras: [
+    "Astronauts aboard a space station circle Earth about every 90 minutes, watching sixteen sunrises a day. They float not because there is no gravity — gravity up there is almost as strong as on the ground — but because the station and everything in it are constantly falling around Earth together.",
+    "Daily life in orbit takes planning. Water is precious, so the station recycles nearly every drop, even moisture from the air the crew breathes out. Food is packaged to avoid crumbs, because a floating crumb could drift into equipment or an astronaut’s eye.",
+    "Without the pull of gravity on their bodies, astronauts’ muscles and bones weaken quickly. To fight this, crew members exercise about two hours every day, strapped to treadmills and resistance machines. The exercise is not optional; it is as important as any experiment.",
+    "The station itself is a laboratory that cannot be copied on Earth. Experiments there study how flames burn, how crystals grow, and how the human body changes without weight. What scientists learn in orbit improves medicine, materials, and our plans for longer journeys to the Moon and Mars."
+  ]},
+  math: [
+    { topic:"Multiplying Decimals", q:"What is 0.35 × 0.2?", options:["0.7","0.07","7.0","0.007"], answer:1,
+      why:"35 × 2 = 70. The factors have 3 decimal places in total, so the product is 0.070, or 0.07." },
+    { topic:"Dividing Decimals", q:"What is 9.6 ÷ 0.12?", options:["8","0.8","80","800"], answer:2,
+      why:"Multiply both numbers by 100: 960 ÷ 12 = 80." },
+    { topic:"Subtracting Fractions", q:"What is 6 1/8 − 3 2/3?", options:["2 11/24","3 11/24","2 13/24","3 5/24"], answer:0,
+      why:"Use denominator 24: 6 3/24 − 3 16/24. Borrow: 5 27/24 − 3 16/24 = 2 11/24." },
+    { topic:"Multi-Digit Division", q:"A factory packs 3,276 bottles into crates of 36. How many crates does it fill?",
+      options:["81 crates","91 crates","101 crates","86 crates"], answer:1,
+      why:"36 × 90 = 3,240 and 36 × 1 = 36. 3,240 + 36 = 3,276, so 91 crates." },
+    { topic:"Coordinate Grid", q:"Point M is at (1, 1). Point N is at (1, 6). Point O is at (5, 6). If M, N, and O are corners of a rectangle, where is the fourth corner?",
+      options:["(5, 1)","(6, 5)","(5, 5)","(1, 5)"], answer:0,
+      why:"The fourth corner lines up with O’s x-value (5) and M’s y-value (1): (5, 1)." }
+  ],
+  reading: [
+    { topic:"Central Idea", q:"What is the central idea of the passage?",
+      options:["Astronauts see sixteen sunrises a day.","Life in orbit is unusual and requires careful planning, exercise, and recycling.","Crumbs are dangerous in space.","The Moon is the next destination."], answer:1,
+      why:"The passage covers floating, recycling, food, exercise, and research — all parts of planned life in orbit." },
+    { topic:"Cause and Effect", q:"Why do astronauts float inside the station?",
+      options:["There is no gravity in orbit.","The station and crew are falling around Earth together.","Fans blow them upward.","Their muscles are weak."], answer:1,
+      why:"Paragraph 1 corrects the common idea: gravity is present, but everything falls together." },
+    { topic:"Inference", q:"Why is exercise “not optional” for the crew?",
+      options:["It keeps the station in orbit.","Without it, muscles and bones weaken quickly.","It recycles water.","It prevents crumbs."], answer:1,
+      why:"Paragraph 3 links weightlessness to weakening muscles and bones, fought by daily exercise." },
+    { topic:"Context Clues", q:"In paragraph 2, the word “precious” most nearly means —",
+      options:["valuable and not to be wasted","shiny","heavy","easy to replace"], answer:0,
+      why:"Water is recycled almost completely because it is valuable and limited in orbit." },
+    { topic:"Part A / Part B Evidence", q:"Part A: Why is the station a unique laboratory? Part B: Which detail best supports your answer?",
+      options:["Part A: It is very large. Part B: “circle Earth about every 90 minutes.”",
+        "Part A: Experiments there cannot be copied on Earth. Part B: “The station itself is a laboratory that cannot be copied on Earth.”",
+        "Part A: It has treadmills. Part B: “strapped to treadmills and resistance machines.”",
+        "Part A: Food has no crumbs. Part B: “a floating crumb could drift into equipment.”"], answer:1,
+      why:"Paragraph 4 states this directly and gives examples like flames, crystals, and the human body." }
+  ]
+},
+{
+  title: "Quiz 12 · Saving Rain",
+  focus: "Mixed Hard review: decimals, fractions, division, PEMDAS, coordinates + “Cities That Save the Rain”",
+  passage: { title: "Cities That Save the Rain", paras: [
+    "When rain falls on a forest, most of it soaks into the soil. When rain falls on a city, it hits roofs, roads, and parking lots and rushes away through drains, often carrying oil and litter into rivers. Engineers call these hard surfaces impervious, because water cannot pass through them.",
+    "To slow the water down, cities are rebuilding streets and parks to act more like forests. Rain gardens are shallow, planted dips that collect runoff from roofs and let it soak in. Permeable pavement has tiny gaps that let rain pass through to the soil below instead of racing to a drain.",
+    "The benefits add up. Less runoff means fewer flooded streets and cleaner rivers. Water that soaks into the ground refills underground supplies that some cities depend on. Rain gardens also cool their neighborhoods and give bees and butterflies a place to feed.",
+    "These projects work best when they are spread across a whole city, not just built in one park. A single rain garden helps a little; thousands of them, on streets and schoolyards and rooftops, can change how an entire city handles a storm."
+  ]},
+  math: [
+    { topic:"Decimal Operations", q:"A tank holds 12.5 liters. 3.75 liters are used, then 2.4 liters are added. How many liters are in the tank now?",
+      options:["11.15 liters","10.15 liters","12.15 liters","11.65 liters"], answer:0,
+      why:"12.5 − 3.75 = 8.75, and 8.75 + 2.4 = 11.15 liters." },
+    { topic:"Adding Fractions", q:"What is 1 5/6 + 2 3/4?", options:["3 7/12","4 7/12","4 1/12","3 8/10"], answer:1,
+      why:"Use denominator 12: 1 10/12 + 2 9/12 = 3 19/12 = 4 7/12." },
+    { topic:"Division & Remainders", q:"A rope 250 centimeters long is cut into pieces of 30 centimeters. How many full pieces can be cut, and how much rope is left?",
+      options:["8 pieces, 10 cm left","7 pieces, 40 cm left","8 pieces, 20 cm left","9 pieces, 10 cm left"], answer:0,
+      why:"30 × 8 = 240, and 250 − 240 = 10 centimeters left over." },
+    { topic:"Order of Operations", q:"Evaluate: 5 + 2³ × (10 − 6) ÷ 4", options:["13","28","9","37"], answer:0,
+      why:"2³ = 8 and (10 − 6) = 4, so 8 × 4 ÷ 4 = 8. Then 5 + 8 = 13." },
+    { topic:"Coordinate Grid", q:"A point starts at (2, 3), moves 5 units right, then 4 units up. Where does it end?",
+      options:["(7, 7)","(6, 8)","(7, 3)","(3, 7)"], answer:0,
+      why:"x: 2 + 5 = 7. y: 3 + 4 = 7. The point ends at (7, 7)." }
+  ],
+  reading: [
+    { topic:"Central Idea", q:"What is the central idea of the passage?",
+      options:["Rain gardens attract butterflies.","Cities can redesign surfaces to soak up rain like a forest, reducing floods and pollution.","Forests soak up rain.","Parking lots are impervious."], answer:1,
+      why:"The passage explains the runoff problem and city solutions like rain gardens and permeable pavement." },
+    { topic:"Problem and Solution", q:"What problem does paragraph 1 describe?",
+      options:["Cities have too many parks.","Rain rushes off hard city surfaces, carrying pollution to rivers.","Forests flood too often.","Drains are too small for litter."], answer:1,
+      why:"Paragraph 1 contrasts forest soil with impervious city surfaces and polluted runoff." },
+    { topic:"Inference", q:"Why does the author say projects should be spread across a whole city?",
+      options:["One garden is too pretty to share.","Many small projects together handle far more rain than one.","Bees need many gardens.","Pavement only works in parks."], answer:1,
+      why:"Paragraph 4 says thousands of projects can change how an entire city handles a storm." },
+    { topic:"Context Clues", q:"In paragraph 1, the word “impervious” most nearly means —",
+      options:["letting water through","not letting water pass through","very smooth","made of concrete"], answer:1,
+      why:"The passage defines it: water cannot pass through these hard surfaces." },
+    { topic:"Part A / Part B Evidence", q:"Part A: How does permeable pavement help? Part B: Which detail best supports your answer?",
+      options:["Part A: It cools neighborhoods. Part B: “Rain gardens also cool their neighborhoods.”",
+        "Part A: It lets rain soak into soil below. Part B: “tiny gaps that let rain pass through to the soil below instead of racing to a drain.”",
+        "Part A: It feeds butterflies. Part B: “give bees and butterflies a place to feed.”",
+        "Part A: It refills rivers directly. Part B: “carrying oil and litter into rivers.”"], answer:1,
+      why:"Paragraph 2 explains the gaps in permeable pavement letting rain pass through." }
+  ]
+});
+
+QUIZZES.claire.push(
+{
+  title: "Quiz 5 · Penguins",
+  focus: "Place value, regrouping, money, time, fractions + “Penguins in the Snow”",
+  passage: { title: "Penguins in the Snow", paras: [
+    "Penguins are birds, but they do not fly in the sky. Instead, they “fly” through the water! Their wings are strong flippers that push them fast through the ocean. On land, they waddle and slide on their bellies across the snow.",
+    "A penguin’s feathers keep it warm in icy water. The feathers are packed tightly together, and a layer of fat under the skin helps too. Penguins also huddle together in big groups. Huddling keeps every penguin warmer on freezing, windy days.",
+    "Baby penguins are called chicks. A chick stays close to its parents to stay safe and warm. Soon the chick grows waterproof feathers of its own. Then it is ready for its first swim in the cold, blue sea."
+  ]},
+  math: [
+    { topic:"Place Value to 1,000", q:"What is the value of the digit 8 in 482?",
+      options:["8","80","800","400"], answer:1,
+      why:"The 8 is in the tens place, so its value is 8 tens, or 80." },
+    { topic:"Adding with Regrouping", q:"What is 295 + 148?", options:["433","443","343","453"], answer:1,
+      why:"Ones: 5 + 8 = 13, write 3 carry 1. Tens: 9 + 4 + 1 = 14, write 4 carry 1. Hundreds: 2 + 1 + 1 = 4. Total: 443." },
+    { topic:"Money & Change", q:"A book costs $4.75. Ana pays with a $5 bill. How much change does she get?",
+      options:["25¢","75¢","$1.25","15¢"], answer:0,
+      why:"Count up from $4.75 to $5.00: that is 25 cents of change." },
+    { topic:"Elapsed Time", q:"Soccer practice starts at 4:00 and ends at 4:50. How long is practice?",
+      options:["40 minutes","50 minutes","1 hour","30 minutes"], answer:1,
+      why:"From 4:00 to 4:50 is 50 minutes." },
+    { topic:"Fractions", q:"A cake is cut into 8 equal pieces. 3 pieces are eaten. What fraction of the cake is left?",
+      options:["3/8","5/8","8/5","1/8"], answer:1,
+      why:"8 − 3 = 5 pieces are left out of 8 equal pieces, so 5/8 is left." }
+  ],
+  reading: [
+    { topic:"Main Idea", q:"What is the passage mostly about?",
+      options:["How penguins live, stay warm, and grow up","Why penguins cannot swim","How to slide on snow","What penguins eat"], answer:0,
+      why:"The passage tells how penguins swim, keep warm, huddle, and raise chicks." },
+    { topic:"Informational Text Features", q:"Which word in the passage would most likely be a bold word in a science book?",
+      options:["the","huddle","and","big"], answer:1,
+      why:"Bold words highlight important vocabulary. “Huddle” is a key word the passage explains." },
+    { topic:"Phonics · Silent e", q:"Which word has a silent e?",
+      options:["swim","slide","snow","fast"], answer:1,
+      why:"“Slide” ends with a silent e that makes the i say its name." },
+    { topic:"Grammar · Plural Nouns", q:"Which sentence is written correctly?",
+      options:["The penguins huddles together.","The penguins huddle together.","The penguin huddle together.","The penguins huddling together."], answer:1,
+      why:"“Penguins” is plural, so the verb is “huddle” without an -s." },
+    { topic:"Inference", q:"Why do penguins huddle in big groups?",
+      options:["To learn to swim","To stay warmer","To find food","To slide faster"], answer:1,
+      why:"The passage says huddling keeps every penguin warmer on freezing, windy days." }
+  ]
+},
+{
+  title: "Quiz 6 · The Garden Helpers",
+  focus: "Subtracting with regrouping, two-step problems, perimeter, shapes, graphs + “The Garden Helpers”",
+  passage: { title: "The Garden Helpers", paras: [
+    "Grandpa’s tomato plants were drooping. “They need help,” said Grandpa. Nora carried the watering can, and her brother Ben pulled the weeds. A ladybug landed on a leaf, and Grandpa smiled. “She is a helper too. Ladybugs eat the tiny bugs that hurt plants.”",
+    "The next morning, bees buzzed from flower to flower. “Bees carry pollen,” said Grandpa. “Without bees, we would have no tomatoes.” Nora watched a worm wiggle through the soil. “Worms make tunnels,” Grandpa said. “The tunnels let air and water reach the roots.”",
+    "By the end of summer, red tomatoes hung from every vine. Nora picked the biggest one. “We grew these together,” she said, “with help from ladybugs, bees, and worms.” Grandpa laughed. “The best gardens have many helpers.”"
+  ]},
+  math: [
+    { topic:"Subtracting with Regrouping", q:"What is 624 − 357?", options:["277","267","333","257"], answer:1,
+      why:"Ones: 14 − 7 = 7 after regrouping. Tens: 1 − 5 needs regrouping, 11 − 5 = 6. Hundreds: 5 − 3 = 2. The answer is 267." },
+    { topic:"Two-Step Word Problems", q:"There are 3 rows of chairs with 7 chairs in each row. 5 more chairs are added. How many chairs are there now?",
+      options:["21 chairs","26 chairs","15 chairs","36 chairs"], answer:1,
+      why:"First multiply: 3 × 7 = 21. Then add: 21 + 5 = 26 chairs." },
+    { topic:"Perimeter", q:"A square garden has sides that are each 6 feet long. What is its perimeter?",
+      options:["12 feet","36 feet","24 feet","18 feet"], answer:2,
+      why:"Add all four sides: 6 + 6 + 6 + 6 = 24 feet." },
+    { topic:"2D Shapes", q:"Which shape has 4 sides, and all 4 sides are the same length, with 4 square corners?",
+      options:["Triangle","Rectangle","Square","Circle"], answer:2,
+      why:"A square has 4 equal sides and 4 square corners." },
+    { topic:"Data & Graphs", q:"The graph shows the class’s favorite activities. How many students chose Soccer and Music in all?" + CHART_HTML,
+      options:["18 students","12 students","6 students","24 students"], answer:0,
+      why:"Soccer has 12 votes and Music has 6 votes. 12 + 6 = 18 students." }
+  ],
+  reading: [
+    { topic:"Story Elements", q:"Who are the garden helpers in the story?",
+      options:["Only Nora and Ben","Nora, Ben, ladybugs, bees, and worms","Only Grandpa","Tomatoes and flowers"], answer:1,
+      why:"The children water and weed, and ladybugs, bees, and worms each help the plants too." },
+    { topic:"Moral of the Story", q:"What lesson does the story teach?",
+      options:["Tomatoes grow best in summer.","Many helpers working together can grow a great garden.","Worms are scary.","Grandpas know everything."], answer:1,
+      why:"Grandpa says the best gardens have many helpers, and everyone — even bugs — helps." },
+    { topic:"Word Parts · Suffixes", q:"The suffix -er in “helper” means —",
+      options:["one who does something","more than","not","again"], answer:0,
+      why:"A helper is one who helps, just as a teacher is one who teaches." },
+    { topic:"Syllables", q:"How many syllables are in the word “tomato”?",
+      options:["2","3","4","1"], answer:1,
+      why:"Clap it out: to-ma-to. That is 3 syllables." },
+    { topic:"Inference", q:"Why does Grandpa smile when the ladybug lands?",
+      options:["He likes red bugs.","Ladybugs eat bugs that hurt plants.","The ladybug will water the plants.","He wants to catch it."], answer:1,
+      why:"Grandpa explains that ladybugs eat the tiny bugs that hurt plants." }
+  ]
+},
+{
+  title: "Quiz 7 · How Frogs Grow",
+  focus: "Expanded form, coins, measurement, fractions, two-step problems + “How Frogs Grow”",
+  passage: { title: "How Frogs Grow", paras: [
+    "A frog’s life begins in the water. The mother frog lays hundreds of tiny eggs in a pond. Inside each egg, a baby frog is growing. Soon the eggs hatch, and tadpoles wiggle out. A tadpole has a long tail and breathes with gills, like a fish.",
+    "The tadpole eats plants in the pond and grows bigger. Then something amazing happens. Back legs pop out, then front legs. The tail gets shorter and shorter. The tadpole is changing into a frog! This big change is called metamorphosis.",
+    "At last, the young frog climbs out of the pond. Now it breathes air with lungs and hops on strong legs. It catches flies with its sticky tongue. One day, it will lay eggs in the pond, and the cycle will begin again."
+  ]},
+  math: [
+    { topic:"Place Value · Expanded Form", q:"Which number is 500 + 20 + 8?",
+      options:["582","528","258","5208"], answer:1,
+      why:"500 + 20 + 8 = 528." },
+    { topic:"Money · Coins", q:"How much money is 2 quarters, 3 nickels, and 1 penny?",
+      options:["66¢","56¢","81¢","61¢"], answer:0,
+      why:"2 quarters = 50¢, 3 nickels = 15¢, and 1 penny = 1¢. 50 + 15 + 1 = 66¢." },
+    { topic:"Measurement", q:"A pencil is 14 centimeters long. A crayon is 9 centimeters long. How much longer is the pencil?",
+      options:["23 centimeters","5 centimeters","6 centimeters","4 centimeters"], answer:1,
+      why:"14 − 9 = 5, so the pencil is 5 centimeters longer." },
+    { topic:"Fractions", q:"What fraction of the rectangle is NOT shaded?" + THIRDS_SVG,
+      options:["2/3","3/3","1/3","1/2"], answer:2,
+      why:"The rectangle has 3 equal parts and 1 part is not shaded, so 1/3 is not shaded." },
+    { topic:"Two-Step Word Problems", q:"A class has 28 students. 4 students go to the library, and then 6 new students visit. How many students are in the class now?",
+      options:["30 students","18 students","38 students","24 students"], answer:0,
+      why:"28 − 4 = 24, and then 24 + 6 = 30 students." }
+  ],
+  reading: [
+    { topic:"Main Idea", q:"What is the passage mostly about?",
+      options:["How tadpoles eat plants","How a frog changes from an egg to an adult frog","Why frogs catch flies","How ponds are made"], answer:1,
+      why:"The passage follows the frog’s life cycle from egg to tadpole to frog." },
+    { topic:"Informational Text Features", q:"If a photo showed a tadpole with legs, what would the caption do?",
+      options:["Tell the meaning of “metamorphosis”","Explain what the photo shows","List the chapters","Ask a question"], answer:1,
+      why:"A caption explains what a photo or picture shows." },
+    { topic:"Phonics · Vowel Teams", q:"Which word has the same vowel sound as “grow”?",
+      options:["frog","snow","hop","pond"], answer:1,
+      why:"“Grow” and “snow” both have the long o sound spelled ow." },
+    { topic:"Grammar · Past Tense", q:"Which sentence tells about the past?",
+      options:["The tadpole wiggles out.","The tadpole will wiggle out.","The tadpole wiggled out.","The tadpole is wiggling out."], answer:2,
+      why:"“Wiggled” is the past tense, so it already happened." },
+    { topic:"Inference", q:"Why does the young frog climb out of the pond?",
+      options:["It is afraid of water.","It now breathes air and hops on land.","It is looking for eggs.","Its tail is too long."], answer:1,
+      why:"After metamorphosis the frog breathes with lungs and hops on strong legs." }
+  ]
+},
+{
+  title: "Quiz 8 · The Library Card",
+  focus: "Place value, regrouping, elapsed time, money, 3D shapes + “Sam’s Library Card”",
+  passage: { title: "Sam’s Library Card", paras: [
+    "Sam wanted to borrow the dinosaur book, but he did not have a library card. “You can get your own card today,” said the librarian, Ms. Patel. Sam printed his name on the form, slowly and carefully. His hand shook a little. This was a big-kid job.",
+    "Ms. Patel handed Sam a shiny blue card with his name on it. “Three books at a time,” she said, “and bring them back in two weeks.” Sam chose the dinosaur book, a book about space, and a funny book about a cat. He checked them out all by himself.",
+    "At home, Sam put the card in a safe place on his desk. “I am responsible for these books,” he told his little sister. That night, he read about dinosaurs until his eyes grew heavy. Having his own card felt even better than he had hoped."
+  ]},
+  math: [
+    { topic:"Place Value to 1,000", q:"Which number is 10 more than 396?",
+      options:["397","406","306","496"], answer:1,
+      why:"396 + 10 = 406. The tens digit goes from 9 to 10 tens, which regroups to 4 hundreds and 0 tens." },
+    { topic:"Adding with Regrouping", q:"What is 567 + 285?", options:["842","852","752","862"], answer:1,
+      why:"Ones: 7 + 5 = 12, write 2 carry 1. Tens: 6 + 8 + 1 = 15, write 5 carry 1. Hundreds: 5 + 2 + 1 = 8. Total: 852." },
+    { topic:"Elapsed Time", q:"Story time starts at 10:15 and lasts 30 minutes. What time does it end?",
+      options:["10:30","10:45","11:15","10:55"], answer:1,
+      why:"10:15 plus 30 minutes is 10:45." },
+    { topic:"Money & Change", q:"A sticker pack costs $2.60. Kim pays with $3.00. How much change does she get?",
+      options:["40¢","60¢","$1.40","30¢"], answer:0,
+      why:"Count up from $2.60 to $3.00: that is 40 cents." },
+    { topic:"3D Shapes", q:"Which 3D shape can roll and has 2 flat circular faces?",
+      options:["Cube","Sphere","Cylinder","Cone"], answer:2,
+      why:"A cylinder, like a soup can, has 2 flat circular faces and can roll on its curved side." }
+  ],
+  reading: [
+    { topic:"Story Elements", q:"What does Sam want at the beginning of the story?",
+      options:["A dinosaur book and his own library card","A shiny blue desk","A funny cat","To be a librarian"], answer:0,
+      why:"Sam wants to borrow the dinosaur book but needs his own library card first." },
+    { topic:"Moral of the Story", q:"What lesson does Sam learn?",
+      options:["Dinosaurs are the best topic.","Being responsible feels good.","Libraries are quiet places.","Sisters should not touch books."], answer:1,
+      why:"Sam takes care of his card and books and feels proud to be responsible." },
+    { topic:"Word Parts · Prefixes", q:"Sam checks the books out “by himself.” Which word means the opposite of “carefully” in the story’s first paragraph?",
+      options:["slowly","carelessly","big","shiny"], answer:1,
+      why:"The prefix and suffix change the meaning: carefully means with care, carelessly means without care." },
+    { topic:"Grammar · Capitalization", q:"Which sentence uses capital letters correctly?",
+      options:["sam went to the library on monday.","Sam went to the library on Monday.","Sam went to the Library on monday.","sam Went to the library on Monday."], answer:1,
+      why:"Names of people and days of the week begin with capital letters: Sam, Monday." },
+    { topic:"Inference", q:"How does Sam feel when he prints his name on the form?",
+      options:["Bored","A little nervous but proud","Angry","Sleepy"], answer:1,
+      why:"His hand shakes a little and he thinks it is a big-kid job, so he is nervous and proud." }
+  ]
+});
+
+var CLOCK2_SVG = '<span class="visual"><svg viewBox="0 0 200 200" role="img" aria-label="Clock showing a time">' +
+  '<circle cx="100" cy="100" r="88" fill="#ffffff" stroke="#1c2b3a" stroke-width="6"/>' +
+  '<text x="100" y="42" font-size="26" font-weight="900" fill="#1c2b3a" text-anchor="middle">12</text>' +
+  '<text x="164" y="110" font-size="26" font-weight="900" fill="#1c2b3a" text-anchor="middle">3</text>' +
+  '<text x="100" y="178" font-size="26" font-weight="900" fill="#1c2b3a" text-anchor="middle">6</text>' +
+  '<text x="36" y="110" font-size="26" font-weight="900" fill="#1c2b3a" text-anchor="middle">9</text>' +
+  '<line x1="100" y1="100" x2="72" y2="136" stroke="#1c2b3a" stroke-width="9" stroke-linecap="round"/>' +
+  '<line x1="100" y1="100" x2="156" y2="132" stroke="#d64f7e" stroke-width="6" stroke-linecap="round"/>' +
+  '<circle cx="100" cy="100" r="8" fill="#1c2b3a"/></svg></span>';
+
+QUIZZES.claire.push(
+{
+  title: "Quiz 9 · The Moon",
+  focus: "Subtracting with regrouping, perimeter, fractions, two-step problems, place value + “The Moon in the Sky”",
+  passage: { title: "The Moon in the Sky", paras: [
+    "The Moon is Earth’s closest neighbor in space. It does not make its own light. The Moon shines because sunlight bounces off its rocky surface, the way a mirror reflects light. That is why the Moon can look bright even at night.",
+    "The Moon seems to change shape during the month. Sometimes it looks like a thin crescent, and sometimes it looks like a round, full circle. The Moon is not really changing. We just see different parts of its sunlit side as it travels around Earth.",
+    "Long ago, in 1969, astronauts landed on the Moon for the first time. They left footprints in the dusty soil. Because the Moon has almost no wind or rain, those footprints may still be there today, waiting in the quiet gray dust."
+  ]},
+  math: [
+    { topic:"Subtracting with Regrouping", q:"What is 503 − 276?", options:["227","237","327","217"], answer:0,
+      why:"Regroup 503 as 4 hundreds, 9 tens, 13 ones. 13 − 6 = 7, 9 − 7 = 2, 4 − 2 = 2. The answer is 227." },
+    { topic:"Perimeter", q:"A triangle has sides of 7 cm, 9 cm, and 10 cm. What is its perimeter?",
+      options:["16 cm","26 cm","19 cm","36 cm"], answer:1,
+      why:"Add the three sides: 7 + 9 + 10 = 26 centimeters." },
+    { topic:"Fractions", q:"Which fraction is the same as one half?",
+      options:["2/4","1/3","3/4","2/3"], answer:0,
+      why:"2 out of 4 equal parts is the same amount as 1 out of 2 equal parts, so 2/4 = 1/2." },
+    { topic:"Two-Step Word Problems", q:"A farmer collects 6 baskets with 5 eggs in each basket. Then 8 eggs break. How many eggs are left?",
+      options:["22 eggs","30 eggs","38 eggs","12 eggs"], answer:0,
+      why:"6 × 5 = 30 eggs. Then 30 − 8 = 22 eggs left." },
+    { topic:"Place Value to 1,000", q:"In the number 915, which digit is in the hundreds place?",
+      options:["1","5","9","0"], answer:2,
+      why:"915 is 9 hundreds, 1 ten, and 5 ones. The hundreds digit is 9." }
+  ],
+  reading: [
+    { topic:"Main Idea", q:"What is the passage mostly about?",
+      options:["Why the Moon shines, changes shape, and has footprints","How to build a rocket","Why mirrors reflect light","What astronauts eat"], answer:0,
+      why:"The passage explains moonlight, moon shapes, and the first landing." },
+    { topic:"Informational Text Features", q:"Where would you find the meaning of the word “crescent” in a science book?",
+      options:["In the glossary","In the title","Under a photo only","In the table of contents"], answer:0,
+      why:"A glossary at the back of a nonfiction book explains important words." },
+    { topic:"Phonics · Silent e", q:"Which word has a silent e like “shine”?",
+      options:["ship","shape","shell","fish"], answer:1,
+      why:"“Shape” ends with a silent e that makes the a say its name, like “shine.”" },
+    { topic:"Grammar · Verb Agreement", q:"Which sentence is written correctly?",
+      options:["The footprints is in the dust.","The footprints are in the dust.","The footprint are in the dust.","The footprints be in the dust."], answer:1,
+      why:"“Footprints” is plural, so it goes with “are.”" },
+    { topic:"Inference", q:"Why may the astronauts’ footprints still be on the Moon?",
+      options:["People clean them every year.","There is almost no wind or rain to wash them away.","The Moon is made of mirrors.","Dust cannot move."], answer:1,
+      why:"The passage says the Moon has almost no wind or rain, so footprints can last." }
+  ]
+},
+{
+  title: "Quiz 10 · The Bakery",
+  focus: "Coins, regrouping, measurement, shapes, graphs + “Rosa’s Bakery”",
+  passage: { title: "Rosa’s Bakery", paras: [
+    "Every morning, Rosa’s bakery smelled of warm bread and cinnamon. Rosa baked muffins, rolls, and sweet buns. Her son Marco helped by putting the rolls in neat rows. “Count carefully,” Rosa said. “Customers trust us to give them the right number.”",
+    "One rainy morning, only a few customers came. At closing time, many rolls were left. Marco felt sad. “All this good food will go to waste,” he said. Rosa thought for a moment, then packed the rolls into bags.",
+    "Rosa and Marco carried the bags to the community center, where families were having dinner. “Fresh rolls for everyone!” Rosa said. The families smiled and thanked them. Marco grinned. The rolls had found a home after all — and so had his good mood."
+  ]},
+  math: [
+    { topic:"Money · Coins", q:"How much money is 4 dimes, 2 nickels, and 3 pennies?",
+      options:["53¢","43¢","63¢","48¢"], answer:0,
+      why:"4 dimes = 40¢, 2 nickels = 10¢, 3 pennies = 3¢. 40 + 10 + 3 = 53¢." },
+    { topic:"Adding with Regrouping", q:"What is 389 + 476?", options:["855","865","765","875"], answer:1,
+      why:"Ones: 9 + 6 = 15, write 5 carry 1. Tens: 8 + 7 + 1 = 16, write 6 carry 1. Hundreds: 3 + 4 + 1 = 8. Total: 865." },
+    { topic:"Measurement", q:"A loaf of bread is 24 inches long. Rosa cuts it into pieces that are 6 inches each. How many pieces does she get?",
+      options:["3 pieces","4 pieces","6 pieces","18 pieces"], answer:1,
+      why:"24 ÷ 6 = 4 pieces." },
+    { topic:"2D Shapes", q:"Which shape has 6 sides and 6 corners?",
+      options:["Pentagon","Hexagon","Octagon","Quadrilateral"], answer:1,
+      why:"A hexagon has 6 sides and 6 corners." },
+    { topic:"Data & Graphs", q:"The graph shows the class’s favorite activities. How many students chose Reading?" + CHART_HTML,
+      options:["6 students","12 students","9 students","15 students"], answer:2,
+      why:"The Reading bar goes to 9 on the graph." }
+  ],
+  reading: [
+    { topic:"Story Elements", q:"What is the problem in the story?",
+      options:["Rosa runs out of cinnamon.","Many rolls are left over and might go to waste.","Marco counts the rolls wrong.","The bakery is closed."], answer:1,
+      why:"Few customers come on the rainy morning, so many rolls are left at closing time." },
+    { topic:"Moral of the Story", q:"What lesson does the story teach?",
+      options:["Rainy days are bad for bakeries.","Sharing extra food can help others and feel good.","Always bake fewer rolls.","Cinnamon smells sweet."], answer:1,
+      why:"Rosa and Marco give the extra rolls to families, and everyone is happy." },
+    { topic:"Syllables", q:"How many syllables are in the word “cinnamon”?",
+      options:["2","3","4","1"], answer:1,
+      why:"Clap it out: cin-na-mon. That is 3 syllables." },
+    { topic:"Word Parts · Suffixes", q:"The word “carefully” means —",
+      options:["without care","in a careful way","full of care only","care again"], answer:1,
+      why:"The suffix -ly means “in a way,” so carefully means in a careful way." },
+    { topic:"Inference", q:"Why does Marco’s mood change at the end?",
+      options:["He eats a sweet bun.","The rolls are shared instead of wasted.","The rain stops.","He counts the rolls again."], answer:1,
+      why:"Marco was sad the food would go to waste, and sharing it makes him grin." }
+  ]
+},
+{
+  title: "Quiz 11 · Trees in Winter",
+  focus: "Telling time, regrouping, money, fractions, perimeter + “Trees in Winter”",
+  passage: { title: "Trees in Winter", paras: [
+    "In winter, many trees look bare and asleep. Their leaves have fallen, and their branches reach into the cold sky. But the trees are not dead. They are resting, saving their energy until spring.",
+    "Before the leaves fell in autumn, the tree pulled food from the leaves back into its trunk and roots. That stored food keeps the tree alive all winter. Thick bark protects the trunk from freezing wind, the way a coat protects you.",
+    "Some trees stay green all winter. Pine trees keep their needle-like leaves, which lose very little water in the cold. When spring comes, bare trees grow new leaves, and the whole forest wakes up again."
+  ]},
+  math: [
+    { topic:"Telling Time", q:"What time does the clock show?" + CLOCK2_SVG,
+      options:["7:20","4:35","7:04","8:20"], answer:0,
+      why:"The short hour hand is just past 7, and the long minute hand points to 4, which means 20 minutes. The time is 7:20." },
+    { topic:"Subtracting with Regrouping", q:"What is 741 − 389?", options:["352","362","452","342"], answer:0,
+      why:"Ones: 11 − 9 = 2 after regrouping. Tens: 3 − 8 needs regrouping, 13 − 8 = 5. Hundreds: 6 − 3 = 3. The answer is 352." },
+    { topic:"Money & Change", q:"A scarf costs $7.25. Dad pays with a $10 bill. How much change does he get?",
+      options:["$2.75","$3.75","$2.25","$1.75"], answer:0,
+      why:"Count up from $7.25: $0.75 makes $8.00, then $2.00 more makes $10.00. Change is $2.75." },
+    { topic:"Fractions", q:"A pie is cut into 6 equal slices. 2 slices are eaten. What fraction of the pie is left?",
+      options:["2/6","4/6","6/4","1/6"], answer:1,
+      why:"6 − 2 = 4 slices are left out of 6 equal slices, so 4/6 is left." },
+    { topic:"Perimeter", q:"A rectangle is 10 inches long and 4 inches wide. What is its perimeter?",
+      options:["14 inches","40 inches","28 inches","24 inches"], answer:2,
+      why:"10 + 4 + 10 + 4 = 28 inches around." }
+  ],
+  reading: [
+    { topic:"Main Idea", q:"What is the passage mostly about?",
+      options:["How trees survive the winter","Why pine trees are green","How to wear a coat","When leaves fall"], answer:0,
+      why:"The passage explains how bare trees rest and store food, and how pines stay green." },
+    { topic:"Informational Text Features", q:"A heading in this article says “Staying Green.” What will that part mostly tell about?",
+      options:["Trees that keep their leaves in winter","Spring flowers","How bark protects trunks","Animals in winter"], answer:0,
+      why:"A heading tells what the next part is about — here, pine trees staying green." },
+    { topic:"Phonics · Vowel Teams", q:"Which word has the same vowel sound as “tree”?",
+      options:["green","rest","bare","cold"], answer:0,
+      why:"“Tree” and “green” both have the long e sound." },
+    { topic:"Grammar · Past Tense", q:"Which sentence tells about the past?",
+      options:["The leaves fall in autumn.","The leaves fell in autumn.","The leaves will fall in autumn.","The leaves are falling in autumn."], answer:1,
+      why:"“Fell” is the past tense of “fall.”" },
+    { topic:"Inference", q:"Why do bare trees drop their leaves before winter?",
+      options:["To make the ground pretty","To save energy and water during the cold months","Because the wind is too strong","So animals can build nests"], answer:1,
+      why:"The passage says trees rest and save energy, storing food before leaves fall." }
+  ]
+},
+{
+  title: "Quiz 12 · Magnets",
+  focus: "Mixed Challenge review: place value, two-step problems, money, shapes, time + “The Pull of a Magnet”",
+  passage: { title: "The Pull of a Magnet", paras: [
+    "A magnet can pull some objects without even touching them. Hold a magnet near a paper clip, and the clip jumps to meet it! Magnets pull objects made of iron and steel. They do not pull wood, plastic, or rubber.",
+    "Every magnet has two ends, called poles. One end is the north pole and the other is the south pole. Opposite poles pull together, but matching poles push apart. Try to push two north poles together and you will feel them fight you.",
+    "Magnets help us every day. They hold notes on refrigerator doors, keep cabinet doors shut, and work inside motors and speakers. Earth itself acts like a giant magnet, which is why a compass needle points north. The pull you cannot see is all around you."
+  ]},
+  math: [
+    { topic:"Place Value to 1,000", q:"What number is 100 less than 640?",
+      options:["540","630","740","604"], answer:0,
+      why:"640 − 100 = 540. Only the hundreds digit changes." },
+    { topic:"Two-Step Word Problems", q:"There are 5 boxes with 9 crayons in each box. 12 crayons are taken out. How many crayons are left?",
+      options:["33 crayons","45 crayons","57 crayons","27 crayons"], answer:0,
+      why:"5 × 9 = 45 crayons. Then 45 − 12 = 33 crayons left." },
+    { topic:"Money · Coins", q:"How much money is 1 quarter, 4 dimes, and 2 nickels?",
+      options:["65¢","75¢","85¢","55¢"], answer:1,
+      why:"1 quarter = 25¢, 4 dimes = 40¢, 2 nickels = 10¢. 25 + 40 + 10 = 75¢." },
+    { topic:"3D Shapes", q:"Which 3D shape has a point at the top and a flat circular face at the bottom?",
+      options:["Cube","Cylinder","Cone","Sphere"], answer:2,
+      why:"A cone, like a party hat, has one point and one flat circular face." },
+    { topic:"Elapsed Time", q:"A game starts at 3:30 and ends at 4:15. How long is the game?",
+      options:["45 minutes","30 minutes","1 hour","15 minutes"], answer:0,
+      why:"From 3:30 to 4:00 is 30 minutes, and 4:00 to 4:15 is 15 more. 30 + 15 = 45 minutes." }
+  ],
+  reading: [
+    { topic:"Main Idea", q:"What is the passage mostly about?",
+      options:["How magnets pull, push, and help us","How to make a compass","Why paper clips jump","What motors do"], answer:0,
+      why:"The passage explains magnetic pull, poles, and everyday uses of magnets." },
+    { topic:"Informational Text Features", q:"Which word would most likely be bold in this article?",
+      options:["poles","near","every","some"], answer:0,
+      why:"“Poles” is important science vocabulary that the passage explains." },
+    { topic:"Word Parts · Prefixes", q:"The word “refrigerator” is long. Which word has the prefix re- meaning “again”?",
+      options:["read","redo","red","rest"], answer:1,
+      why:"“Redo” means do again. In “read,” “red,” and “rest,” re- is not a prefix meaning again." },
+    { topic:"Grammar · Capitalization", q:"Which sentence is written correctly?",
+      options:["earth acts like a giant magnet.","Earth acts like a giant magnet.","Earth acts like a Giant Magnet.","earth Acts like a giant magnet."], answer:1,
+      why:"“Earth” is a proper noun here and starts the sentence, so it gets a capital letter." },
+    { topic:"Inference", q:"What will happen if you hold a magnet near a wooden ruler?",
+      options:["The ruler will jump to the magnet.","Nothing — magnets do not pull wood.","The ruler will push away.","The ruler will become a magnet."], answer:1,
+      why:"The passage says magnets pull iron and steel, not wood, plastic, or rubber." }
+  ]
+});
+
+/* ================= App logic =================
+   Progress, every submitted answer, and the wrong-question list are
+   saved in this browser (localStorage), separately for Caleb and
+   Claire. Nothing is sent to a server. Sets of 4 quizzes unlock the
+   next set of 4; after Quiz 12, new mixed-review sets are generated
+   automatically from the question bank. Wrong questions are mixed
+   into later quizzes (from Quiz 5 on) and into Review mode, and are
+   removed from the list once answered correctly.
+   ============================================================ */
+var STUDENTS = {
+  caleb:  { name:"Caleb",  sub:"Grade 5 · Hard" },
+  claire: { name:"Claire", sub:"Grade 2 · Challenge" }
+};
+var STORE_KEY = "calebClaireQuizV1";
+var store = loadStore();
+var picked = { caleb:0, claire:0 };
+var state = null;
+var historyFilter = "all";
+var currentReport = null;
+
+function $(id){ return document.getElementById(id); }
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function seededShuffle(arr, seed){
+  var a = arr.slice(), s = seed >>> 0;
+  function rand(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(rand() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function stripHtml(html){
+  var d = document.createElement("div");
+  d.innerHTML = html;
+  d.querySelectorAll(".visual,.chart").forEach(function(n){ n.remove(); });
+  return d.textContent.replace(/\s+/g, " ").trim();
+}
+function formatDate(iso){
+  var d = new Date(iso);
+  if (isNaN(d)) return iso;
+  return d.toLocaleString(undefined, {
+    year:"numeric", month:"short", day:"numeric",
+    hour:"numeric", minute:"2-digit"
+  });
+}
+
+/* ----- Saved data (this device only) ----- */
+function emptyStudent(){ return { attempts:[], wrong:{} }; }
+function loadStore(){
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw){
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.caleb && parsed.claire){
+        ["caleb","claire"].forEach(function(k){
+          if (!Array.isArray(parsed[k].attempts)) parsed[k].attempts = [];
+          if (!parsed[k].wrong || typeof parsed[k].wrong !== "object") parsed[k].wrong = {};
+        });
+        return parsed;
+      }
+    }
+  } catch (e) { /* storage unavailable: keep progress in memory for this visit */ }
+  return { caleb:emptyStudent(), claire:emptyStudent() };
+}
+function saveStore(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
+}
+function completedQuizzes(student){
+  var done = {};
+  store[student].attempts.forEach(function(a){
+    if (a.mode === "quiz" && a.quizNumber) done[a.quizNumber] = true;
+  });
+  return done;
+}
+function unlockedCount(student){
+  var done = completedQuizzes(student), u = 4;
+  while (done[u-3] && done[u-2] && done[u-1] && done[u]) u += 4;
+  return u;
+}
+function wrongList(student){
+  return Object.keys(store[student].wrong).map(function(id){
+    return store[student].wrong[id];
+  }).sort(function(a,b){ return (a.addedAt || "") < (b.addedAt || "") ? -1 : 1; });
+}
+function questionId(student, quizNumber, section, index){
+  return student + "|" + quizNumber + "|" + section + "|" + index;
+}
+function lookupQuestion(id){
+  var parts = id.split("|");
+  var student = parts[0], quizNumber = Number(parts[1]),
+      section = parts[2], index = Number(parts[3]);
+  var quiz = QUIZZES[student] && QUIZZES[student][quizNumber - 1];
+  if (!quiz) return null;
+  var q = (section === "Math" ? quiz.math : quiz.reading)[index];
+  if (!q) return null;
+  return { q:q, passage:quiz.passage, quizTitle:quiz.title,
+           student:student, quizNumber:quizNumber, section:section, index:index };
+}
+
+/* ----- Quiz bank access, including auto-generated sets after Quiz 12 ----- */
+function getQuiz(student, quizIndex){
+  var bank = QUIZZES[student];
+  if (quizIndex < bank.length) return bank[quizIndex];
+  var seed = 0, key = student + ":" + quizIndex;
+  for (var i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0;
+  var mathPool = [];
+  bank.forEach(function(quiz, qi){
+    quiz.math.forEach(function(q, mi){
+      mathPool.push({ q:q, quizNumber:qi + 1, index:mi });
+    });
+  });
+  var math = seededShuffle(mathPool, seed).slice(0, 5).map(function(item){
+    var copy = Object.assign({}, item.q);
+    copy._src = { quizNumber:item.quizNumber, index:item.index };
+    return copy;
+  });
+  var srcIndex = (quizIndex * 5 + 2) % bank.length;
+  var srcQuiz = bank[srcIndex];
+  var reading = srcQuiz.reading.map(function(q, ri){
+    var copy = Object.assign({}, q);
+    copy._src = { quizNumber:srcIndex + 1, index:ri };
+    return copy;
+  });
+  return {
+    title: "Quiz " + (quizIndex + 1) + " · Mixed Review",
+    focus: "Auto-generated mixed review from earlier topics, with your wrong questions mixed in first",
+    passage: srcQuiz.passage, math: math, reading: reading, generated: true
+  };
+}
+function quizTitleFor(student, quizIndex){
+  return getQuiz(student, quizIndex).title;
+}
+
+/* ----- Views ----- */
+function show(view){
+  ["homeView","quizView","resultView","historyView"].forEach(function(v){
+    $(v).hidden = (v !== view);
+  });
+  if (view === "homeView") refreshHome();
+  window.scrollTo(0,0);
+}
+
+/* ----- Home ----- */
+function firstIncomplete(student){
+  var done = completedQuizzes(student), u = unlockedCount(student);
+  for (var n = 1; n <= u; n++) if (!done[n]) return n - 1;
+  return 0;
+}
+picked.caleb = firstIncomplete("caleb");
+picked.claire = firstIncomplete("claire");
+
+function buildPills(student){
+  var box = $(student + "Pills");
+  box.innerHTML = "";
+  var done = completedQuizzes(student);
+  var unlocked = unlockedCount(student);
+  var display = Math.max(12, unlocked + 4);
+  if (picked[student] >= unlocked) picked[student] = firstIncomplete(student);
+  for (var i = 0; i < display; i++){
+    if (i % 4 === 0){
+      box.appendChild(el("div", "set-label",
+        "Set " + (i / 4 + 1) + " · Quiz " + (i + 1) + "–" + (i + 4) +
+        (i >= unlocked ? " · locked" : "")));
+    }
+    (function(index){
+      var locked = index >= unlocked;
+      var b = el("button", "pill" + (locked ? " locked" : "") + (done[index + 1] ? " done" : ""));
+      b.type = "button";
+      b.textContent = (index + 1) + (done[index + 1] ? " ✓" : locked ? " 🔒" : "");
+      b.disabled = locked;
+      b.setAttribute("aria-label", STUDENTS[student].name + " quiz " + (index + 1) +
+        (locked ? " (locked — finish the set before it to unlock)" :
+         done[index + 1] ? " (finished)" : ""));
+      b.setAttribute("aria-pressed", picked[student] === index ? "true" : "false");
+      b.addEventListener("click", function(){
+        picked[student] = index;
+        buildPills(student);
+      });
+      box.appendChild(b);
+    })(i);
+  }
+  var quiz = getQuiz(student, picked[student]);
+  $(student + "Focus").textContent = quiz.title + " — " + quiz.focus +
+    (done[picked[student] + 1] ? " · Already finished — play again any time!" : "");
+  $(student + "Start").textContent =
+    "Start " + STUDENTS[student].name + "’s Quiz " + (picked[student] + 1) + " →";
+
+  var setStart = unlocked - 3;
+  var doneInSet = 0;
+  for (var n = setStart; n <= unlocked; n++) if (done[n]) doneInSet++;
+  var wrong = wrongList(student).length;
+  var attempts = store[student].attempts.length;
+  var stats = $(student + "Stats");
+  stats.innerHTML = "";
+  var line1 = el("div");
+  line1.innerHTML = "<b>Set " + Math.ceil(unlocked / 4) + " progress:</b> " +
+    doneInSet + " of 4 finished · Finish Quiz " + setStart + "–" + unlocked +
+    " to unlock Quiz " + (unlocked + 1) + "–" + (unlocked + 4) + ".";
+  stats.appendChild(line1);
+  var bar = el("div", "mini-bar");
+  var fill = el("i");
+  fill.style.width = (doneInSet * 25) + "%";
+  bar.appendChild(fill);
+  stats.appendChild(bar);
+  var line2 = el("div");
+  line2.innerHTML = "<b>Wrong questions to review:</b> " + wrong +
+    " · <b>Attempts saved:</b> " + attempts;
+  stats.appendChild(line2);
+
+  var reviewBtn = $(student + "Review");
+  reviewBtn.textContent = "Review Wrong Questions" + (wrong ? " (" + wrong + ")" : "");
+  reviewBtn.disabled = wrong === 0;
+}
+function refreshHome(){
+  buildPills("caleb");
+  buildPills("claire");
+}
+$("calebStart").addEventListener("click", function(){ startQuiz("caleb", picked.caleb); });
+$("claireStart").addEventListener("click", function(){ startQuiz("claire", picked.claire); });
+$("calebReview").addEventListener("click", function(){ startReview("caleb"); });
+$("claireReview").addEventListener("click", function(){ startReview("claire"); });
+$("calebHistory").addEventListener("click", function(){ openHistory("caleb"); });
+$("claireHistory").addEventListener("click", function(){ openHistory("claire"); });
+
+/* ----- Building a quiz ----- */
+function makeQuestion(student, q, section, quizNumber, index, passage, isReview){
+  var order = shuffle([0,1,2,3]);
+  return {
+    id: questionId(student, quizNumber, section, index),
+    section: section, topic: q.topic, q: q.q, why: q.why,
+    options: order.map(function(i){ return q.options[i]; }),
+    correct: order.indexOf(q.answer),
+    passage: passage || null,
+    isReview: !!isReview,
+    fromQuiz: quizNumber
+  };
+}
+function pickWrong(student, section, count, existingIds, currentQuizNumber){
+  var chosen = [];
+  wrongList(student).forEach(function(entry){
+    if (chosen.length >= count) return;
+    if (entry.section !== section) return;
+    if (entry.quizNumber === currentQuizNumber) return;
+    if (existingIds[entry.id]) return;
+    var found = lookupQuestion(entry.id);
+    if (!found) return;
+    chosen.push(found);
+    existingIds[entry.id] = true;
+  });
+  return chosen;
+}
+function startQuiz(student, quizIndex){
+  var quiz = getQuiz(student, quizIndex);
+  var quizNumber = quizIndex + 1;
+  var questions = [];
+  quiz.math.forEach(function(q, i){
+    var src = q._src || { quizNumber:quizNumber, index:i };
+    questions.push(makeQuestion(student, q, "Math", src.quizNumber, src.index, null, false));
+  });
+  quiz.reading.forEach(function(q, i){
+    var src = q._src || { quizNumber:quizNumber, index:i };
+    questions.push(makeQuestion(student, q, "Reading", src.quizNumber, src.index, quiz.passage, false));
+  });
+
+  /* From Quiz 5 on, earlier wrong questions come back first:
+     up to 2 math + 2 reading, in their own section, reading
+     questions together with their original passage. */
+  var injected = 0;
+  if (quizIndex >= 4){
+    var existing = {};
+    questions.forEach(function(q){ existing[q.id] = true; });
+    var slots = [1, 3];
+    pickWrong(student, "Math", 2, existing, quizNumber).forEach(function(found, k){
+      questions[slots[k]] = makeQuestion(student, found.q, "Math",
+        found.quizNumber, found.index, null, true);
+      injected++;
+    });
+    pickWrong(student, "Reading", 2, existing, quizNumber).forEach(function(found, k){
+      questions[5 + slots[k]] = makeQuestion(student, found.q, "Reading",
+        found.quizNumber, found.index, found.passage, true);
+      injected++;
+    });
+  }
+
+  state = { mode:"quiz", student:student, quizIndex:quizIndex, quiz:quiz,
+            questions:questions, current:0, submitted:false, attempt:null,
+            answers:questions.map(function(){ return null; }) };
+  $("whoName").textContent = STUDENTS[student].name;
+  $("whoSub").textContent = STUDENTS[student].sub + " · " + quiz.title +
+    (injected ? " · includes " + injected + " review question" + (injected === 1 ? "" : "s") + " you missed before" : "");
+  show("quizView");
+  renderQuestion();
+}
+function startReview(student){
+  var entries = wrongList(student).slice(0, 10);
+  if (!entries.length) return;
+  var found = entries.map(function(e){ return lookupQuestion(e.id); })
+                     .filter(function(f){ return !!f; });
+  found.sort(function(a,b){
+    if (a.section !== b.section) return a.section === "Math" ? -1 : 1;
+    return 0;
+  });
+  var questions = found.map(function(f){
+    return makeQuestion(student, f.q, f.section, f.quizNumber, f.index,
+      f.section === "Reading" ? f.passage : null, true);
+  });
+  state = { mode:"review", student:student, quizIndex:null,
+            quiz:{ title:"Review Wrong Questions" },
+            questions:questions, current:0, submitted:false, attempt:null,
+            answers:questions.map(function(){ return null; }) };
+  $("whoName").textContent = STUDENTS[student].name;
+  $("whoSub").textContent = STUDENTS[student].sub +
+    " · Review Wrong Questions · Answer correctly to clear them from your list";
+  show("quizView");
+  renderQuestion();
+}
+function answeredCount(){
+  return state.answers.filter(function(a){ return a !== null; }).length;
+}
+function renderQuestion(){
+  var total = state.questions.length;
+  var q = state.questions[state.current];
+  var isReading = q.section === "Reading";
+
+  var tag = $("sectionTag");
+  tag.textContent = (q.isReview ? "Review · " : "") + q.section + " · " + q.topic +
+    (q.isReview ? " · from Quiz " + q.fromQuiz : "");
+  tag.className = "section-tag" + (isReading ? " reading" : "");
+  $("qText").innerHTML = "Q" + (state.current + 1) + ". " + q.q;
+
+  var passage = q.passage;
+  $("passageCard").hidden = !(isReading && passage);
+  $("quizGrid").className = "quiz-grid" + (isReading && passage ? " has-passage" : "");
+  if (isReading && passage){
+    document.querySelector("#passageCard .tag").textContent =
+      q.isReview ? "Review Passage — from Quiz " + q.fromQuiz : "Reading Passage";
+    $("passageTitle").textContent = passage.title;
+    $("passageBody").innerHTML = passage.paras.map(function(p){
+      var d = document.createElement("div");
+      d.textContent = p;
+      return "<p>" + d.innerHTML + "</p>";
+    }).join("");
+  }
+
+  var box = $("options");
+  box.innerHTML = "";
+  q.options.forEach(function(opt, i){
+    var b = el("button", "option" + (state.answers[state.current] === i ? " selected" : ""));
+    b.type = "button";
+    b.setAttribute("aria-pressed", state.answers[state.current] === i ? "true" : "false");
+    b.appendChild(el("span", "letter", "ABCD"[i]));
+    b.appendChild(el("span", null, opt));
+    b.addEventListener("click", function(){
+      state.answers[state.current] = i;
+      renderQuestion();
+    });
+    box.appendChild(b);
+  });
+
+  var done = answeredCount();
+  $("progressFill").style.width = (done / total * 100) + "%";
+  $("progressBar").setAttribute("aria-valuemax", total);
+  $("progressBar").setAttribute("aria-valuenow", done);
+  $("progressLabel").textContent =
+    "Question " + (state.current + 1) + " of " + total + " · " + done + " answered" +
+    (done === total ? " · All done — tap Submit to see your score and answers!"
+                    : " · Answers appear after you finish all " + total + ".");
+  var dots = $("dots");
+  dots.innerHTML = "";
+  state.questions.forEach(function(_, i){
+    var d = el("button", "dot" +
+      (state.answers[i] !== null ? " answered" : "") +
+      (i === state.current ? " current" : ""), String(i + 1));
+    d.type = "button";
+    d.setAttribute("aria-label", "Go to question " + (i + 1) +
+      (state.answers[i] !== null ? " (answered)" : " (not answered)"));
+    d.addEventListener("click", function(){
+      state.current = i;
+      renderQuestion();
+      window.scrollTo(0,0);
+    });
+    dots.appendChild(d);
+  });
+
+  $("prevBtn").disabled = state.current === 0;
+  $("nextBtn").textContent = state.current === total - 1 ? "Submit ✓" : "Next →";
+}
+$("prevBtn").addEventListener("click", function(){
+  if (state.current > 0){ state.current--; renderQuestion(); window.scrollTo(0,0); }
+});
+$("nextBtn").addEventListener("click", function(){
+  if (state.current < state.questions.length - 1){
+    state.current++;
+    renderQuestion();
+    window.scrollTo(0,0);
+  } else {
+    trySubmit();
+  }
+});
+$("quitBtn").addEventListener("click", function(){ show("homeView"); });
+$("jumpBtn").addEventListener("click", function(){
+  $("qCard").scrollIntoView({ behavior:"smooth", block:"start" });
+});
+
+/* ----- Modal (missing answers / confirm) ----- */
+var modalAction = null;
+function showModal(title, text, primaryLabel, onPrimary, cancelLabel){
+  $("modalTitle").textContent = title;
+  $("modalText").textContent = text;
+  $("modalKeep").textContent = primaryLabel;
+  modalAction = onPrimary;
+  $("modalCancel").hidden = !cancelLabel;
+  if (cancelLabel) $("modalCancel").textContent = cancelLabel;
+  $("modalBack").hidden = false;
+}
+$("modalKeep").addEventListener("click", function(){
+  $("modalBack").hidden = true;
+  if (modalAction) modalAction();
+});
+$("modalCancel").addEventListener("click", function(){
+  $("modalBack").hidden = true;
+});
+function trySubmit(){
+  var missing = state.questions.length - answeredCount();
+  if (missing > 0){
+    showModal("Not finished yet!",
+      "You still have " + missing + (missing === 1 ? " question" : " questions") +
+      " with no answer. Answer every question first — your score, the correct answers, and the explanations will be shown only after you finish.",
+      "Answer the Missing Questions",
+      function(){
+        var firstMissing = state.answers.indexOf(null);
+        if (firstMissing !== -1){
+          state.current = firstMissing;
+          renderQuestion();
+          window.scrollTo(0,0);
+        }
+      });
+  } else {
+    submitQuiz();
+  }
+}
+
+/* Keyboard: A–D / 1–4 to answer, arrows to move (Chromebook) */
+document.addEventListener("keydown", function(e){
+  if ($("quizView").hidden || !state) return;
+  if (!$("modalBack").hidden || !$("sendBack").hidden) return;
+  var k = e.key.toLowerCase();
+  var idx = "abcd".indexOf(k);
+  if (idx === -1 && k >= "1" && k <= "4") idx = Number(k) - 1;
+  if (idx >= 0){
+    state.answers[state.current] = idx;
+    renderQuestion();
+  } else if (e.key === "ArrowRight"){
+    $("nextBtn").click();
+  } else if (e.key === "ArrowLeft"){
+    $("prevBtn").click();
+  }
+});
+
+/* ----- Results: score, save every answer, update wrong list ----- */
+function submitQuiz(){
+  if (state.submitted) return;
+  state.submitted = true;
+  var student = state.student;
+  var unlockedBefore = unlockedCount(student);
+  var mathRight = 0, readingRight = 0, mathTotal = 0, readingTotal = 0;
+  var items = [];
+  var addedWrong = 0, mastered = 0;
+  var now = new Date().toISOString();
+
+  state.questions.forEach(function(q, i){
+    var yours = state.answers[i];
+    var right = yours === q.correct;
+    if (q.section === "Math"){ mathTotal++; if (right) mathRight++; }
+    else { readingTotal++; if (right) readingRight++; }
+    items.push({
+      questionId: q.id, section: q.section, topic: q.topic,
+      question: stripHtml(q.q),
+      chosen: yours === null ? "(no answer)" : q.options[yours],
+      correct: q.options[q.correct],
+      isCorrect: right, why: q.why, isReview: q.isReview, fromQuiz: q.fromQuiz
+    });
+    if (right){
+      if (store[student].wrong[q.id]){ delete store[student].wrong[q.id]; mastered++; }
+    } else if (store[student].wrong[q.id]){
+      store[student].wrong[q.id].timesWrong =
+        (store[student].wrong[q.id].timesWrong || 1) + 1;
+      store[student].wrong[q.id].lastWrongAt = now;
+    } else {
+      store[student].wrong[q.id] = {
+        id: q.id, section: q.section, topic: q.topic, quizNumber: q.fromQuiz,
+        addedAt: now, lastWrongAt: now, timesWrong: 1
+      };
+      addedWrong++;
+    }
+  });
+
+  var total = state.questions.length;
+  var score = mathRight + readingRight;
+  var attempt = {
+    id: "a" + Date.now() + "-" + Math.floor(Math.random() * 1e6),
+    student: student, date: now, mode: state.mode,
+    quizNumber: state.mode === "quiz" ? state.quizIndex + 1 : null,
+    quizTitle: state.quiz.title,
+    score: score, total: total,
+    mathScore: mathRight, mathTotal: mathTotal,
+    readingScore: readingRight, readingTotal: readingTotal,
+    items: items
+  };
+  store[student].attempts.push(attempt);
+  saveStore();
+  state.attempt = attempt;
+  var unlockedAfter = unlockedCount(student);
+  var name = STUDENTS[student].name;
+
+  var ratio = total ? score / total : 0;
+  var starCount = ratio >= 0.9 ? 3 : ratio >= 0.7 ? 2 : ratio >= 0.5 ? 1 : 0;
+  var stars = "";
+  for (var s = 0; s < 3; s++) stars += s < starCount ? "★" : '<span class="off">★</span>';
+  $("stars").innerHTML = stars;
+  $("scoreBig").textContent = score + " / " + total;
+  $("scoreMsg").textContent =
+    (state.mode === "review" ? name + "’s review · " : name + " · " + state.quiz.title + " · ") +
+    (score === total ? "Perfect score! Amazing work!" :
+     ratio >= 0.8 ? "Great job!" :
+     ratio >= 0.6 ? "Good work! Check the answers below." :
+     ratio >= 0.4 ? "Keep practicing! Read each explanation below." :
+                    "Good try! Read the explanations and try again. You can do it!");
+  $("mathBar").style.width = (mathTotal ? mathRight / mathTotal * 100 : 0) + "%";
+  $("readingBar").style.width = (readingTotal ? readingRight / readingTotal * 100 : 0) + "%";
+  $("mathScore").textContent = mathTotal ? mathRight + " / " + mathTotal + " correct" : "No math questions this time";
+  $("readingScore").textContent = readingTotal ? readingRight + " / " + readingTotal + " correct" : "No reading questions this time";
+
+  var banner = $("unlockBanner");
+  if (unlockedAfter > unlockedBefore){
+    banner.hidden = false;
+    banner.textContent = "New quizzes unlocked! Quiz " + (unlockedBefore + 1) + "–" +
+      unlockedAfter + " are ready for " + name + ".";
+  } else {
+    banner.hidden = true;
+  }
+  var remaining = wrongList(student).length;
+  var notes = [];
+  if (mastered) notes.push(mastered + " review question" + (mastered === 1 ? " was" : "s were") + " answered correctly and removed from the review list.");
+  if (addedWrong) notes.push(addedWrong + " question" + (addedWrong === 1 ? " was" : "s were") + " added to the review list and will come back in later quizzes.");
+  notes.push(remaining ? remaining + " wrong question" + (remaining === 1 ? "" : "s") + " still to review."
+                       : "No wrong questions left to review. Well done!");
+  $("resultNote").textContent = notes.join(" ");
+
+  $("nextQuizBtn").textContent = state.mode === "review" ? "⌂ Home" : "Next Quiz →";
+  $("nextQuizBtn2").textContent = state.mode === "review" ? "⌂ Home" : "Next Quiz →";
+  $("retryBtn").textContent = state.mode === "review" ? "↻ Review More" : "↻ Try Again";
+
+  var list = $("reviewList");
+  list.innerHTML = "";
+  state.questions.forEach(function(q, i){
+    var yours = state.answers[i];
+    var right = yours === q.correct;
+    var item = el("article", "review-item" + (right ? "" : " wrong"));
+    var head = el("div", "review-head");
+    head.appendChild(el("span", "badge", right ? "✓ Correct" : "✗ Not quite"));
+    head.appendChild(el("span", "topic",
+      "Q" + (i + 1) + " · " + q.section + " · " + q.topic +
+      (q.isReview ? " · Review question from Quiz " + q.fromQuiz : "")));
+    item.appendChild(head);
+    var qt = el("div", "review-q");
+    qt.innerHTML = q.q;
+    item.appendChild(qt);
+    var ans = el("div", "review-a");
+    if (right){
+      ans.appendChild(document.createTextNode("Your answer: "));
+      ans.appendChild(el("span", "correct", q.options[q.correct]));
+      ans.appendChild(document.createTextNode(" ✓"));
+    } else {
+      ans.appendChild(document.createTextNode("Your answer: "));
+      ans.appendChild(el("span", "yours", yours === null ? "(no answer)" : q.options[yours]));
+      ans.appendChild(document.createElement("br"));
+      ans.appendChild(document.createTextNode("Correct answer: "));
+      ans.appendChild(el("span", "correct", q.options[q.correct]));
+    }
+    item.appendChild(ans);
+    var why = el("div", "why");
+    why.appendChild(el("b", null, "Why? "));
+    why.appendChild(document.createTextNode(q.why));
+    item.appendChild(why);
+    list.appendChild(item);
+  });
+
+  show("resultView");
+}
+function nextQuiz(){
+  if (!state || state.mode === "review"){ show("homeView"); return; }
+  var student = state.student;
+  var done = completedQuizzes(student);
+  var unlocked = unlockedCount(student);
+  var next = null;
+  for (var n = state.quizIndex + 2; n <= unlocked; n++){
+    if (!done[n]){ next = n - 1; break; }
+  }
+  if (next === null){
+    for (var m = 1; m <= unlocked; m++){
+      if (!done[m]){ next = m - 1; break; }
+    }
+  }
+  if (next === null) next = Math.min(state.quizIndex + 1, unlocked - 1);
+  picked[student] = next;
+  startQuiz(student, next);
+}
+$("nextQuizBtn").addEventListener("click", nextQuiz);
+$("nextQuizBtn2").addEventListener("click", nextQuiz);
+$("retryBtn").addEventListener("click", function(){
+  if (state.mode === "review"){
+    if (wrongList(state.student).length) startReview(state.student);
+    else show("homeView");
+  } else {
+    startQuiz(state.student, state.quizIndex);
+  }
+});
+$("homeBtn").addEventListener("click", function(){ show("homeView"); });
+$("homeBtn2").addEventListener("click", function(){ show("homeView"); });
+$("sendResultsBtn").addEventListener("click", function(){
+  if (state && state.attempt) openSend(state.attempt);
+});
+
+/* ----- History / Past Answers ----- */
+function openHistory(filter){
+  historyFilter = filter || "all";
+  renderHistory();
+  show("historyView");
+}
+function renderHistory(){
+  document.querySelectorAll("[data-history-filter]").forEach(function(b){
+    b.setAttribute("aria-pressed",
+      b.getAttribute("data-history-filter") === historyFilter ? "true" : "false");
+  });
+  var students = historyFilter === "all" ? ["caleb","claire"] : [historyFilter];
+  var attempts = [];
+  students.forEach(function(s){
+    store[s].attempts.forEach(function(a){ attempts.push(a); });
+  });
+  attempts.sort(function(a,b){ return a.date < b.date ? 1 : -1; });
+
+  var summary = $("historySummary");
+  if (!attempts.length){
+    summary.textContent = "No finished quizzes yet.";
+  } else {
+    var avg = attempts.reduce(function(sum,a){ return sum + (a.total ? a.score / a.total : 0); }, 0) / attempts.length;
+    var wrongTotal = students.reduce(function(sum,s){ return sum + wrongList(s).length; }, 0);
+    summary.textContent = attempts.length + " finished attempt" + (attempts.length === 1 ? "" : "s") +
+      " saved on this device · Average score " + Math.round(avg * 100) + "% · " +
+      wrongTotal + " wrong question" + (wrongTotal === 1 ? "" : "s") + " still to review.";
+  }
+
+  var list = $("historyList");
+  list.innerHTML = "";
+  if (!attempts.length){
+    list.appendChild(el("div", "empty-card",
+      "Nothing here yet — finish a quiz first."));
+    return;
+  }
+  attempts.forEach(function(attempt){
+    var card = el("article", "attempt");
+    var title = STUDENTS[attempt.student].name + " · " +
+      (attempt.mode === "review" ? "Review Wrong Questions"
+                                 : "Quiz " + attempt.quizNumber + " · " + attempt.quizTitle.replace(/^Quiz \d+ · /, "")) +
+      " · " + attempt.score + " / " + attempt.total;
+    card.appendChild(el("div", null, title)).style.fontWeight = "900";
+    card.firstChild.style.fontSize = "1.15rem";
+    card.appendChild(el("div", "meta",
+      formatDate(attempt.date) + " · Math " + attempt.mathScore + "/" + attempt.mathTotal +
+      " · Reading " + attempt.readingScore + "/" + attempt.readingTotal));
+    var btns = el("div", "attempt-btns");
+    var sendBtn = el("button", "secondary-btn", "✉ Send Results");
+    sendBtn.type = "button";
+    sendBtn.addEventListener("click", function(){ openSend(attempt); });
+    btns.appendChild(sendBtn);
+    card.appendChild(btns);
+
+    var details = el("details");
+    details.appendChild(el("summary", null, "View all answers (" + attempt.items.length + " questions)"));
+    attempt.items.forEach(function(item, i){
+      var row = el("div", "attempt-item");
+      var head = el("div", "review-head");
+      head.appendChild(el("span", "badge", item.isCorrect ? "✓ Correct" : "✗ Wrong"));
+      head.appendChild(el("span", "topic",
+        "Q" + (i + 1) + " · " + item.section + " · " + item.topic +
+        (item.isReview ? " · Review question from Quiz " + item.fromQuiz : "")));
+      if (!item.isCorrect) head.querySelector(".badge").style.background = "var(--bad-soft)";
+      if (!item.isCorrect) head.querySelector(".badge").style.color = "var(--bad)";
+      row.appendChild(head);
+      row.appendChild(el("div", "review-q", item.question));
+      var ans = el("div", "review-a");
+      ans.appendChild(document.createTextNode("Your answer: "));
+      ans.appendChild(el("span", item.isCorrect ? "correct" : "yours", item.chosen));
+      if (!item.isCorrect){
+        ans.appendChild(document.createElement("br"));
+        ans.appendChild(document.createTextNode("Correct answer: "));
+        ans.appendChild(el("span", "correct", item.correct));
+      }
+      row.appendChild(ans);
+      var why = el("div", "why");
+      why.appendChild(el("b", null, "Why? "));
+      why.appendChild(document.createTextNode(item.why));
+      row.appendChild(why);
+      details.appendChild(row);
+    });
+    card.appendChild(details);
+    list.appendChild(card);
+  });
+}
+document.querySelectorAll("[data-history-filter]").forEach(function(b){
+  b.addEventListener("click", function(){
+    historyFilter = b.getAttribute("data-history-filter");
+    renderHistory();
+  });
+});
+$("historyHomeBtn").addEventListener("click", function(){ show("homeView"); });
+$("historyHomeBtn2").addEventListener("click", function(){ show("homeView"); });
+$("clearHistoryBtn").addEventListener("click", function(){
+  showModal("Clear history?",
+    "This deletes every saved answer, score, and wrong-question list for Caleb and Claire on this device, and locks the quizzes back to Quiz 1–4. This cannot be undone.",
+    "Yes, Clear Everything",
+    function(){
+      store = { caleb:emptyStudent(), claire:emptyStudent() };
+      saveStore();
+      picked.caleb = 0;
+      picked.claire = 0;
+      renderHistory();
+    },
+    "Cancel");
+});
+
+/* ----- Send Results (Gmail web / email app / copy / share sheet / download .txt) ----- */
+var MUSE_EMAIL = "howanlung@muse.ai";
+function buildReport(attempt){
+  var name = STUDENTS[attempt.student].name;
+  var quizLabel = attempt.mode === "review"
+    ? "Review Wrong Questions"
+    : "Quiz " + attempt.quizNumber + " — " + attempt.quizTitle.replace(/^Quiz \d+ · /, "");
+  var lines = [];
+  lines.push("Hi Muse — here are my quiz results from Quiz Space. Please record them and check which topics need more practice.");
+  lines.push("");
+  lines.push(name + " — Quiz Results");
+  lines.push("================================");
+  lines.push("Student: " + name + " (" + STUDENTS[attempt.student].sub + ")");
+  lines.push("Date: " + formatDate(attempt.date));
+  lines.push("Quiz: " + quizLabel);
+  lines.push("Score: " + attempt.score + " / " + attempt.total);
+  lines.push("Math: " + attempt.mathScore + " / " + attempt.mathTotal);
+  lines.push("Reading: " + attempt.readingScore + " / " + attempt.readingTotal);
+  lines.push("");
+  lines.push("Answers");
+  lines.push("--------------------------------");
+  attempt.items.forEach(function(item, i){
+    lines.push("");
+    lines.push((i + 1) + ". [" + item.section + " · " + item.topic + "] " +
+      (item.isCorrect ? "Correct" : "Wrong") +
+      (item.isReview ? " (review question from Quiz " + item.fromQuiz + ")" : ""));
+    lines.push("Question: " + item.question);
+    lines.push("Your answer: " + item.chosen);
+    lines.push("Correct answer: " + item.correct);
+    lines.push("Why: " + item.why);
+  });
+  lines.push("");
+  lines.push("--------------------------------");
+  lines.push("From Quiz Space.");
+  return {
+    title: name + " — " + quizLabel + " Results (" + attempt.score + "/" + attempt.total + ")",
+    subject: name + " — " + quizLabel + " Results (" + attempt.score + "/" + attempt.total +
+      ", " + attempt.date.slice(0, 10) + ")",
+    text: lines.join("\n"),
+    filename: name + "-" +
+      (attempt.mode === "review" ? "Review" : "Quiz-" + attempt.quizNumber) +
+      "-Results-" + attempt.date.slice(0, 10) + ".txt"
+  };
+}
+function openSend(attempt){
+  currentReport = buildReport(attempt);
+  $("sendText").value = currentReport.text;
+  $("gmailResultsBtn").href = "https://mail.google.com/mail/?view=cm&fs=1" +
+    "&to=" + encodeURIComponent(MUSE_EMAIL) +
+    "&su=" + encodeURIComponent(currentReport.subject) +
+    "&body=" + encodeURIComponent(currentReport.text);
+  $("emailResultsBtn").href = "mailto:" + MUSE_EMAIL +
+    "?subject=" + encodeURIComponent(currentReport.subject) +
+    "&body=" + encodeURIComponent(currentReport.text);
+  $("sendStatus").textContent = navigator.share
+    ? ""
+    : "Share is not available in this browser — use Gmail (Web), Copy Results, or Download .txt instead.";
+  $("shareResultsBtn").disabled = !navigator.share;
+  $("sendBack").hidden = false;
+}
+$("gmailResultsBtn").addEventListener("click", function(){
+  $("sendStatus").textContent = "Gmail should open in a new tab with the report filled in — sign in if asked, then press Send to email it to Muse.";
+});
+$("emailResultsBtn").addEventListener("click", function(){
+  $("sendStatus").textContent = "Your email app should open with the report filled in — press Send there to email it to Muse. No email app? Use Email via Gmail (Web) instead.";
+});
+$("sendCloseBtn").addEventListener("click", function(){ $("sendBack").hidden = true; });
+$("copyResultsBtn").addEventListener("click", function(){
+  if (!currentReport) return;
+  function done(){ $("sendStatus").textContent = "Copied! Paste it into a message or email."; }
+  function fallback(){
+    var ta = $("sendText");
+    ta.focus();
+    ta.select();
+    try {
+      if (document.execCommand("copy")) done();
+      else $("sendStatus").textContent = "Copy did not work — press and hold the text to copy it, or use Download .txt.";
+    } catch (e) {
+      $("sendStatus").textContent = "Copy did not work — press and hold the text to copy it, or use Download .txt.";
+    }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(currentReport.text).then(done, fallback);
+  } else {
+    fallback();
+  }
+});
+$("shareResultsBtn").addEventListener("click", function(){
+  if (!currentReport || !navigator.share) return;
+  navigator.share({ title: currentReport.title, text: currentReport.text })
+    .then(function(){ $("sendStatus").textContent = "Shared!"; })
+    .catch(function(err){
+      if (err && err.name === "AbortError") return;
+      $("sendStatus").textContent = "Share did not work — try Copy Results or Download .txt.";
+    });
+});
+$("downloadResultsBtn").addEventListener("click", function(){
+  if (!currentReport) return;
+  var blob = new Blob([currentReport.text], { type:"text/plain;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = currentReport.filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  $("sendStatus").textContent = "Downloaded " + currentReport.filename;
+});
+
+refreshHome();
+</script>
+</body>
+</html>
